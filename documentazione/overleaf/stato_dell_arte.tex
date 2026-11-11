@@ -1,0 +1,270 @@
+\section{State of the Art and Theoretical Background}
+\label{sec:stato_arte}
+
+Supply-chain traceability requires organizations to exchange records about product movements and handling conditions. Internet of Things (IoT) devices can automate data collection, while distributed ledger technology (DLT) can support a shared history whose updates are verified by several participants~\cite{dasaklis2022, farina2025}. These roles are complementary: collecting a measurement, authenticating its source, and agreeing on its inclusion in a ledger are separate operations.
+
+This review examines selected work on IoT-enabled traceability, event processing, off-chain storage, and permissioned validation. It then positions \textit{IoT-Blockchain Tracker}, an educational proposal for recording container-monitoring events across four organizations. The purpose is to motivate its design choices and delimit its guarantees. The proposed mechanisms and validation scenarios described below are requirements and planned work; no implementation results are reported.
+
+\subsection{Scope of the Review}
+The review is a focused narrative synthesis of the selected literature, not an exhaustive or systematic review. Application studies published between 2019 and 2026 cover logistics, food supply chains, environmental monitoring, and remote patient monitoring; earlier foundational work informs the discussion of blockchain suitability, fault tolerance, and software design. Studies are compared where they describe concrete architectural mechanisms. A review of blockchain-enabled traceability implementations by Dasaklis et al.~\cite{dasaklis2022} provides broader context, while the individual papers provide evidence for the configurations discussed here.
+
+The analysis addresses three questions: when shared validation is justified, how physical observations reach the ledger, and which properties follow from the stated trust assumptions. It distinguishes features described in a paper from capabilities of its underlying platform. Reported performance figures from different studies are not treated as directly comparable benchmarks, since workloads and experimental configurations differ.
+
+\subsection{Centralized and Shared Validation Models}
+A centralized database remains a reasonable choice when participants accept a common administrator. Replication, access controls, backups, and audit logs can improve such a system's resilience. The relevant limitation for this project is therefore administrative trust: an organization controlling both records and their audit infrastructure may have authority that other stakeholders are unwilling to accept. W\"ust and Gervais~\cite{wust2018} frame blockchain selection around the need for shared state, multiple writers, and the availability of a trusted intermediary.
+
+For IoT-Blockchain Tracker, the proposed permissioned ledger addresses a scenario in which identified organizations want independently verifiable records and no single participant should be able to finalize updates alone. This does not establish that a blockchain is necessary for every logistics application. It also does not remove the costs of replication, identity management, operational coordination, or recovery.
+
+\subsection{The Blockchain Oracle Problem}
+Caldarelli~\cite{caldarelli2020} explains the oracle problem as the difficulty of connecting blockchain execution to reliable external information. Agreement on a digital record does not establish the truth of the physical observation it represents. A device signature can authenticate a message relative to a registered key, but cannot prove that a sensor was correctly installed, calibrated, or protected from tampering. Likewise, a timestamp supplied by a device is not independent evidence of physical chronology.
+
+Moudoud et al.~\cite{moudoud2019} propose a food-supply architecture combining IoT devices, proxy nodes, smart contracts, and a network of oracles. Their oracle verification involves comparing sensor data with other observations and collecting multiple approvals. This illustrates that observation validation introduces its own information sources and trust assumptions. IoT-Blockchain Tracker does not implement an independent oracle network: its sequence checks concern the structure of submitted records, and its monitoring concerns delays and pending events. Neither mechanism resolves the truthfulness of measurements.
+
+The proposed design consequently distinguishes three responsibilities. The acquisition layer produces measurements and, where feasible, signs them at the device. Validator nodes check signatures, authorization, and event-sequence rules before voting. The application interprets finalized records to identify possible container openings or other anomalies. Analysis can run after finalization without making local dashboard thresholds part of block validity. If hardware constraints require signing at the gateway, the authenticated source is the gateway; this fallback must not be reported as equivalent to a device-generated signature.
+
+\subsection{IoT and Blockchain Systems for Supply Chain Traceability}
+
+The integration of IoT devices and distributed ledgers has been investigated for supply-chain traceability across different application domains~\cite{dasaklis2022, ugochukwu2022}. The selected studies include both public-blockchain prototypes and permissioned platforms involving identified organizations.
+
+Ashraf and Heavey~\cite{ashraf2023} describe a prototype integrating the public \textit{Solana} blockchain with Sensit devices and a Sigfox cloud gateway. The system collects environmental and shipment-status measurements, including temperature, tilt, and door opening. This work illustrates the integration of existing IoT infrastructure with a public ledger. Such a deployment also requires decisions about transaction fees, reliance on external network infrastructure, and the confidentiality of shipment data.
+
+Pugliese et al.~\cite{pugliese2025} present a dairy traceability platform based on \textit{Hyperledger Fabric}, with two organizations representing farmers and producers. Their implementation acquires temperature and humidity readings from an Arduino-based device through Python scripts, stores them in JSON files, and passes them to chaincode invocations. Organizational access controls and an approval policy involving both organizations govern the registration of supply-chain activities. The work provides an example of script-based integration between physical acquisition and a permissioned ledger.
+
+The \textit{BlockSupply} platform~\cite{zineb2024} combines Solidity smart contracts with a React interface and Web3.js. The described implementation deploys contracts to a local Ganache network and supports product tracking and user access management. In the tea supply chain, Xu et al.~\cite{xu2023} implement \textit{DeTea} using \textit{FISCO-BCOS}, IoT devices communicating through MQTT, and IPFS for supplementary materials. Their approach combines traceability and environmental monitoring with incentives for reporting misconduct.
+
+Farina et al.~\cite{farina2025} investigate interoperable agrifood traceability through the \textit{METRIQA} platform, integrating IoT data, distributed ledgers, and IDS data-space components. Their demonstrator includes three \textit{Hyperledger Besu} nodes using Clique consensus, together with an IoT client and an IDS connector. The emphasis is on controlled data sharing and interoperability between organizations.
+
+Iqbal and Butt~\cite{iqbal2020} examine a different agricultural use case: detecting animal intrusions, triggering a repelling and notification system, and reporting incidents to a farm management system that can participate in a blockchain. The distinction between local detection and shared incident reporting is relevant to container monitoring. In both cases, the acquisition and response mechanisms must be assessed separately from the ledger's record-keeping role.
+
+\subsection{Event-Driven Architectures, Complex Event Processing, and Data Ingestion}
+
+Separating telemetry ingestion from ledger processing can help manage data volume and processing costs~\cite{rosabilbao2023, tiwari2026}. The appropriate pipeline depends on the application workload and operational requirements.
+
+Rosa-Bilbao et al.~\cite{rosabilbao2023} propose \textit{CEPEDALoCo}, a low-code architecture integrating Node-RED, the Siddhi Complex Event Processing (CEP) engine, and Apache Kafka. In their case study, the pipeline processes environmental measurements and records detected complex events on Polygon. The architecture illustrates how event correlation can be separated from blockchain interaction through reusable low-code components.
+
+Tiwari et al.~\cite{tiwari2026} describe a remote patient monitoring architecture that separates Kafka-based ingestion from a custom permissioned blockchain with PBFT-inspired consensus. Their design classifies data for on-chain or off-chain handling, uses keyed partitioning to preserve per-device ordering, and describes nonce or sequence checks against replay. The paper also reports on-chain revocation and rotation of device keys. These mechanisms address related ordering and credential-management concerns, although their scope must be distinguished from contiguous per-session finalization and validator-key rotation in the proposed prototype.
+
+\paragraph{Rationale for the Project's Architectural Choice.}
+IoT-Blockchain Tracker targets discrete container events at a controlled transmission frequency. The proposed design therefore uses HTTP submission to all four validators and a separate SQLite database at each node, avoiding the additional deployment and administration of a message broker. This is a scope and complexity trade-off, rather than a claim of higher performance. Recovery from temporary delivery failures depends on retaining events for retransmission and handling repeated submissions idempotently; HTTP and SQLite alone do not provide these properties. Contiguity is enforced separately by the validators' acceptance rules.
+
+\subsection{Hybrid Off-Chain Storage and Security in Distributed Architectures}
+
+Hybrid storage and event-channel security address different concerns: the former limits the amount of data replicated on the ledger, while the latter protects data submission and processing~\cite{ugochukwu2024, chaudhari2025}.
+
+Ugochukwu et al.~\cite{ugochukwu2024} propose a logistics model combining Ethereum smart contracts with IPFS storage. The described operations include user and device registration, submission of encrypted and signed IoT data, and storage and retrieval of files through their IPFS hashes. This illustrates the separation of application records and file storage. Hash verification can detect a mismatch with referenced content, but does not by itself guarantee continued file availability or the accuracy of physical measurements.
+
+Chaudhari et al.~\cite{chaudhari2025} discuss threats to event-driven architectures, including unauthorized event injection and integrity breaches. Their stated EDOM approach combines monitoring, anomaly detection, and blockchain-backed event validation. This contribution provides context for event-channel security; it is not used here as evidence for a specific rule requiring contiguous device--session sequence numbers. Such a rule is an explicit design requirement of IoT-Blockchain Tracker and requires its own validation.
+
+\subsection{Permissioned Validation, Safety, and Progress}
+Permissioned membership identifies the participants allowed to validate records; it does not, by itself, define how they agree or recover from faults. Castro and Liskov's Practical Byzantine Fault Tolerance (PBFT) protocol~\cite{castro1999} is a foundational example of replicated execution with explicit fault assumptions and a view-change mechanism. A threshold of signatures alone should not be equated with the complete PBFT protocol.
+
+This distinction matters when relating the selected studies to IoT-Blockchain Tracker. Tiwari et al.~\cite{tiwari2026} describe PBFT-inspired phases, while Pugliese et al.~\cite{pugliese2025} describe organizational approval policies within Fabric. The proposed tracker instead uses a fixed proposer, independent validation, and three-signature certificates. Its safety argument depends on quorum intersection and persistent voting restrictions; its ability to make progress remains conditional on the proposer and available votes. Section~\ref{subsec:threat_model} states these conditions explicitly.
+
+\subsection{Comparative Review of the Literature}
+\label{subsec:matrice_comparativa}
+
+Table~\ref{tab:matrice_comparativa} compares seven selected studies
+with the proposed IoT-Blockchain Tracker architecture. The comparison
+considers the ledger technology, the data acquisition and processing
+pipeline, and the main architectural focus of each contribution.
+These dimensions describe the approaches reported in the papers;
+they are not a ranking of security or performance.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of selected studies and the proposed
+IoT-Blockchain Tracker architecture.}
+\label{tab:matrice_comparativa}
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Study / Project} & \textbf{Ledger Technology}
+& \textbf{Data Pipeline} & \textbf{Architectural Focus} \\ \hline
+
+Ashraf \& Heavey~\cite{ashraf2023}
+& Solana (public blockchain)
+& Sensit devices and Sigfox cloud gateway
+& Integration of IoT measurements with supply-chain traceability
+\\ \hline
+
+Pugliese et al.~\cite{pugliese2025}
+& Hyperledger Fabric
+& Arduino sensors, Python scripts, JSON files, and chaincode invocations
+& Dairy traceability with organizational access and approval policies
+\\ \hline
+
+Xu et al.~\cite{xu2023}
+& FISCO-BCOS and IPFS
+& IoT devices communicating through MQTT
+& Tea traceability, automated monitoring, and incentives for reporting misconduct
+\\ \hline
+
+Rosa-Bilbao et al.~\cite{rosabilbao2023}
+& EVM-compatible integration; Polygon in the case study
+& Node-RED, Kafka, and Siddhi CEP
+& Low-code event processing and recording of detected complex events
+\\ \hline
+
+Tiwari et al.~\cite{tiwari2026}
+& Custom permissioned blockchain with PBFT-inspired consensus
+& Kafka-based ingestion and critical-data classification
+& Remote patient monitoring with ingestion decoupled from ledger processing
+\\ \hline
+
+Ugochukwu et al.~\cite{ugochukwu2024}
+& Ethereum and IPFS
+& IoT data submission and distributed file storage
+& Logistics management combining smart contracts and off-chain storage
+\\ \hline
+
+Farina et al.~\cite{farina2025}
+& Hyperledger Besu with Clique consensus in the demonstrator
+& IoT client and IDS data-space connector
+& Interoperable agrifood traceability and controlled data sharing
+\\ \hline
+
+\textbf{IoT-Blockchain Tracker (proposed)}
+& Permissioned ledger with four validators and three-signature finalization certificates
+& HTTP submission to all validators; local SQLite persistence
+& Per-stream sequence contiguity, validator-key rotation, and explicit fixed-proposer limitations
+\\ \hline
+\end{tabularx}
+
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Note:} Entries summarize the mechanisms described in the
+selected papers, including their case-study configurations where
+specified. The IoT-Blockchain Tracker row describes the proposed
+design, not experimentally validated results. Omission of a feature
+from this table does not imply that a study or its underlying
+platform lacks that feature.
+\end{minipage}
+\endgroup
+\end{table}
+
+\paragraph{Analysis of the Comparison Results.}
+The selected studies address different requirements, including
+sensor integration, organizational approval policies, event
+processing, off-chain storage, and interoperable data sharing.
+For example, Pugliese et al.~\cite{pugliese2025} describe a
+script-based integration with Hyperledger Fabric, whereas
+Rosa-Bilbao et al.~\cite{rosabilbao2023} combine low-code components,
+a message broker, and complex event processing. These approaches
+illustrate different integration choices rather than a single
+preferred architecture.
+
+The comparison also requires distinguishing related but different
+guarantees. Tiwari et al.~\cite{tiwari2026} describe keyed Kafka
+partitioning to preserve per-device ordering, nonce or sequence
+checks against replay, and on-chain revocation with rotation of
+device keys. These mechanisms should not be conflated with the
+specific requirements of the proposed prototype: validators reject
+finalization of an event when predecessors are missing from the
+same device--session stream, and validator-key changes take effect
+at a specified block height.
+
+IoT-Blockchain Tracker adopts direct HTTP communication and local
+persistence to limit infrastructure complexity within the scope
+of an educational prototype. Its design explicitly separates event
+inclusion, controlled by a fixed proposer, from block finalization,
+which requires signatures from at least three distinct validator
+identities. The proposer can still delay or exclude events, and
+progress depends on its availability and cooperation. These choices
+define the prototype's scope and trade-offs; they do not establish
+superiority over the reviewed systems or demonstrate research novelty.
+
+\FloatBarrier
+
+\section{Proposed Architecture and Trust Model}
+\label{subsec:posizionamento_progetto}
+
+IoT-Blockchain Tracker is proposed as a small permissioned ledger for recording container-monitoring events. The four validator identities represent the Manufacturer ($V_1$), Carrier ($V_2$), Recipient Warehouse ($V_3$), and Inspection Authority ($V_4$). Each node maintains its own SQLite database. All nodes start from the same trusted genesis configuration, network identifier, validator identities, and validation rules. Membership is fixed; key replacement does not create a new validator identity.
+
+\subsection{Event Acquisition and Submission}
+The intended acquisition path signs each record before it leaves the device. The hardware platform and the feasibility of device-side signing remain to be validated; an ESP32 is an option rather than an assumed implementation. Each signed event must bind its network, device identity, session, sequence number, event identifier, and relevant payload fields through a versioned, deterministic encoding. Distinct message types must have distinct signing contexts. These requirements prevent ambiguous interpretation and cross-context reuse of signatures; exact encodings require implementation-level specifications and shared test vectors.
+
+The gateway retains records for retransmission and submits them independently to all four nodes through HTTP. Nodes verify and persist admissible records locally, with repeated submissions handled idempotently. A successful HTTP response, durable local receipt, and ledger finalization represent different states. All readings required by the demonstration's sampling policy are retained; anomaly detection does not justify silently discarding non-critical readings before submission. Node-local pending sets can differ because message delivery times differ.
+
+\subsection{Fixed Proposer and Block Finalization}
+The Inspection Authority ($V_4$) is the fixed block proposer. This organizational assignment assumes that it has no direct commercial interest in the shipment, but provides no technical guarantee of honest behavior. The proposer selects pending events and constructs a block for the next height. Every validator independently checks the proposal against the same verified finalized state, including its network, height, previous-block hash, transaction signatures, authorizations, duplicate checks, and sequence rules.
+
+A vote binds the network identifier, block height, and block hash. Before releasing a vote, an honest validator durably records the chosen hash for its identity at that network and height. Repeating the same vote is idempotent; a conflicting hash is rejected, including after a restart. A timeout never clears the vote or permits a conflicting replacement. A node whose voting state is lost or cannot be trusted must stop voting until recovery conditions have been established.
+
+At least three valid signatures from distinct validator identities over the same block form its finalization certificate. Any node receiving the block and a valid certificate can verify and apply them, provided it has verified the preceding history. On each node, storing the finalized block, its certificate, and the resulting application state must be atomic. Hash linking supports detection of content changes; acceptance of history also requires valid signatures, certificates, and state transitions. No participant's local database is an authority for changing the others' finalized state.
+
+\subsection{Sequence Contiguity and Censorship Limits}
+Events are ordered within a stream identified by the pair (device, session). Validators require contiguous sequence numbers relative to that stream's finalized state. An event received before a missing predecessor is retained as pending and cannot be finalized until the predecessor is recovered. Consecutive events may be included in the same block if their order satisfies the rule. Timestamps and local arrival order do not replace sequence validation.
+
+This prevents an honest validator from accepting a later event while skipping an intermediate event in the same stream. It does not force the proposer to include the missing event: the proposer can exclude it and all subsequent events, or omit an entire stream. Physical events never recorded by the device cannot be reconstructed from the ledger. Session opening and restart rules must be specified and tested so that starting a fresh session cannot silently bypass a gap; continuity across sessions is not assumed without those rules.
+
+A polling dashboard is planned to compare locally observed pending records with verified finalized records. An event pending beyond a configured threshold can trigger an inclusion-delay alert. Observing other streams advance can help distinguish a selective delay from a chain-wide stall, but does not establish intentional censorship. Silence from an entirely unobserved stream is detectable only if an independent expectation of activity exists. Monitoring thresholds affect alerts, not the deterministic validity of blocks.
+
+\subsection{Validator-Key Rotation}
+Validator identities remain stable while their public keys are versioned by block height. The proposed rotation transaction for one validator requires explicit authorization from \emph{all three other validator identities}. These signatures bind the exact transaction content, including the target identity and replacement key. They are separate from the votes forming the finalization certificate of the block that contains the transaction. Three arbitrary signatures, duplicate signatures, or approval by the target in place of another validator do not meet the authorization rule.
+
+If rotation is finalized in block $H$, the replacement key becomes active at $H+1$. Block $H$ and its certificate are verified with the preceding configuration. Historical blocks remain verifiable with the keys valid at their respective heights, and subsequent key configurations must be reconstructed from verified finalized rotations. Changing keys neither creates an additional vote nor removes voting state: the single-vote restriction is indexed by stable validator identity, network, and height.
+
+The transaction format must bind the network and applicable configuration version and prevent replay of obsolete authorizations. Replacement-key eligibility, concurrent rotation handling, and possession of the new private key require explicit implementation rules. The mechanism described here concerns validator keys, not device keys. It also requires an operational, cooperative proposer and sufficient votes; an authorized rotation cannot bypass a proposer that refuses to include it.
+
+\subsection{Safety Assumptions and Availability Limits}
+\label{subsec:threat_model}
+The safety argument assumes collision-resistant hashing, unforgeable signatures for uncompromised keys, a common trusted initial configuration, deterministic validation, and durable single-vote state on honest nodes. It allows adversarial control of at most one validator identity in the applicable configuration. Independence means separate administrative control in the intended scenario; processes on a shared host do not provide that independence against a host administrator.
+
+For two certificates at the same height, each containing three of the four identities, their signer sets $Q_1$ and $Q_2$ satisfy
+\[
+  |Q_1 \cap Q_2| \geq 3 + 3 - 4 = 2.
+\]
+With at most one compromised identity, the intersection contains an honest validator. Its persistent single-vote rule prevents it from signing two different block hashes at that height. Starting from a common verified history, this argument excludes conflicting certificates at the first divergent height under the stated assumptions. It is a conditional safety argument, not a claim that the prototype implements PBFT or has been formally verified.
+
+Progress has stricter operational conditions. One unavailable non-proposer can be tolerated if the proposer and the other two validators cooperate, remain mutually reachable, and have not already cast incompatible votes. Two unavailable validators prevent a three-signature certificate. An unavailable or obstructive proposer can halt progress even when the other three nodes are healthy. Equivocation can also split persistent votes and stall the chain. There is no automatic leader election, view change, or timeout-based unlocking.
+
+Control of two identities invalidates the intersection argument; it does not make two signatures a valid certificate. Key compromise must include copied private keys retained by an attacker, not just current control of a process. Rotation cannot undo past signatures or identify their actual creation time. Historical verification and recovery therefore depend on trustworthy configuration history and bootstrapping; protection against unrestricted accumulation of old keys is not claimed.
+
+\subsection{Recovery and Infrastructure Boundaries}
+If the proposer is unavailable, no new block proposals are produced. If compromise or inconsistent state is suspected, an exceptional administrative recovery procedure requires suspending proposal and voting activity, preserving ledger data and pending votes, and reconciling verified certificates and configuration history across organizations. Restart conditions must be agreed explicitly. Clearing votes to permit a conflicting signature is not a safe recovery step. A complete recovery protocol remains outside the automatic prototype; where safe continuation cannot be established, nodes remain suspended.
+
+Docker Compose is planned for the demonstration, with one database per node. A shared physical host remains a common failure and compromise domain, so the deployment illustrates protocol behavior rather than independent infrastructure security. Device-side authentication also depends on protection of the signing key and acquisition path. Endpoint authentication, authorization, input limits, and transport protection must be specified separately: signed payloads alone do not provide confidentiality or denial-of-service resistance.
+
+\subsection{Software Design and Testability}
+The proposed decomposition separates acquisition, validation, voting, persistence, transport, and monitoring. Adapter and Strategy are GoF design patterns~\cite{gamma1994}; Repository is a persistence pattern~\cite{fowlerRepository}.
+\begin{itemize}
+    \item \textbf{Adapter:} Hardware acquisition and a software simulator expose a common interface, allowing repeatable experiments without requiring a physical sensor for every test.
+    \item \textbf{Strategy:} Interchangeable anomaly-detection policies support alternatives such as immediate thresholds or hysteresis with a duration condition. They do not replace mandatory signature, authorization, or sequence checks.
+    \item \textbf{Repository:} Persistence interfaces separate domain operations from SQL access. Their implementation must preserve transaction boundaries for finalized state and durable votes; abstraction alone does not guarantee atomicity.
+\end{itemize}
+These are design intentions whose implementation and benefits must be assessed in subsequent project work.
+
+\section{Planned Validation}
+\label{subsec:piano_validazione}
+The following scenarios define expected behavior for future validation. They are not executed tests or experimental results. Each run should preserve inputs, node identities, verified ledger heights, certificates, vote records, and observed outcomes. Test evidence can demonstrate behavior in the tested configurations; it does not replace the stated assumptions or establish unrestricted fault tolerance.
+
+\subsection{Event Integrity, Ordering, and Inclusion}
+Submit a valid signed event and check that a three-identity certificate permits exactly one application of its state change. Alter the payload or signature, use a wrong network identifier, and repeat an already finalized event. Invalid records must be rejected and repeated valid submissions must not create duplicate state changes.
+
+For an authorized active session, submit $seq=1$ and then $seq=3$. The latter must remain pending. After delivering $seq=2$, verify finalization in sequence order, either across blocks or within one correctly ordered block. Test restart and session-opening rules so that an unresolved gap cannot be silently bypassed.
+
+To test selective exclusion, deliver signed events to all four nodes but configure the proposer to omit one stream while continuing to include others. The dashboard should report an inclusion delay for observed pending events after the configured threshold, without claiming intentional censorship or forced inclusion. Separately stop delivery at the gateway to demonstrate that network silence and proposer omission are different conditions.
+
+\subsection{Key Authorization, Activation, and Historical Verification}
+Request rotation of $V_1$ using only authorizations from $V_2$ and $V_3$, then test duplicate signers, a wrong network, and obsolete configuration references. Each case must fail authorization. Next collect valid authorizations from $V_2$, $V_3$, and $V_4$, modify the proposed replacement key after signing, and verify rejection. No failed transaction may partially update key state.
+
+Finalize an authorized rotation in block $H$. Verify $H$ using the preceding configuration, reject premature use of the new key, and accept it for the target identity from $H+1$. Reject the old key for new votes from $H+1$, while continuing to verify historical certificates using their applicable configurations. Signatures from two keys belonging to one identity must never count as two certificate signers. Old-key rejection tests key eligibility; preservation of the single-vote rule requires the separate restart checks below.
+
+\subsection{Persistent Votes and Local Storage Tampering}
+Have an honest node vote for block hash $A$ at a height, restart it, and request a vote for a different hash $B$ at the same network and height. The conflicting request must fail while retransmission of the vote for $A$ remains idempotent. After a finalized rotation, repeat the restart experiment using the active replacement key and verify that vote records remain indexed by the same identity. A restart must not erase historical votes or permit rewriting earlier decisions.
+
+Modify a finalized payload, block, certificate, or key-history record in $V_2$'s local database. On startup or audit, verification against hashes, signatures, certificates, and valid transitions must detect the inconsistency. Other nodes must reject the altered history without relying on a majority of unauthenticated digests. Database rollback that also destroys durable voting state violates the honest-node persistence assumption and requires suspension and administrative recovery; automatic protection against arbitrary host-level tampering is not claimed.
+
+\subsection{Node Failures and Conditional Progress}
+Stop the non-proposer $V_2$ and verify that $V_1$, $V_3$, and $V_4$ can finalize a valid proposal when communication and voting state permit. Then stop two validators and verify that new blocks are not finalized with fewer than three identities. Stop the proposer $V_4$ and verify that no automatic replacement or timeout-based conflicting vote occurs.
+
+Inject incompatible proposals at one height and verify that honest nodes preserve their recorded votes even if progress stops. Finally, simulate interruption after a certificate is formed but before it reaches every node. Verified block and certificate retransmission should allow lagging nodes to catch up without new conflicting votes. Record finalization latency and sustainable event rate under the demonstration workload; no performance or scalability result is asserted in advance.
+
+\section{Conclusion}
+The reviewed work provides several ways to combine sensor acquisition with verifiable traceability: public-ledger integration, permissioned organizational approval, event-processing middleware, off-chain storage, and federated data sharing. Their different goals prevent a simple ranking based on whether they expose the same features as this project.
+
+IoT-Blockchain Tracker focuses on a small, inspectable design with independent validation, per-stream sequence contiguity, persistent votes, and height-based validator-key changes. Its claims are conditional: signatures do not establish physical truth, certificates do not force event inclusion, and a fixed proposer limits availability. The planned validation addresses these boundaries directly. The next stage is to specify the remaining message, session, hardware, and recovery details, implement the prototype, and report reproducible evidence against the requirements defined here.

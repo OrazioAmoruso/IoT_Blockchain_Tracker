@@ -1,0 +1,48 @@
+# Configurazione locale e note di lavoro
+.idea/
+.review/
+.vscode/
+CONTINUITA_CHAT.txt
+documentazione/CONTESTO_PROGETTO.txt
+documentazione/comunicazioni_con_tutor
+documentazione/documento.txt
+documentazione/revisione_overleaf/
+
+# Articoli di terzi conservati localmente
+documentazione/paper/
+
+# Credenziali e dati runtime
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Dipendenze e build
+node_modules/
+.next/
+dist/
+build/
+__pycache__/
+.venv/
+*.pyc
+
+# File generati da LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc

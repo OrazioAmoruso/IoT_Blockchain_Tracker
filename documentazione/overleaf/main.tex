@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{
+    pdftitle={IoT-Blockchain Tracker: State of the Art and Proposed Design},
+    pdfauthor={Orazio Amoruso and Giovanni Natilla}
+}
+
+
+\title{IoT-Blockchain Tracker:\\State of the Art and Proposed Design\\
+\large SAPD Project -- Group 42}
+\author{Orazio Amoruso, Giovanni Natilla}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+IoT-enabled traceability connects physical observations with records shared
+across supply-chain organizations. This paper reviews selected approaches
+to sensor integration, distributed validation, event processing, off-chain
+storage, and interoperable data sharing. It uses this comparison to motivate
+IoT-Blockchain Tracker, a proposed four-validator permissioned ledger for
+container-monitoring events. The design combines a fixed proposer,
+three-signature finalization certificates, contiguous per-stream sequence
+numbers, and height-based validator-key rotation. The discussion separates
+record integrity from physical truth, event inclusion from finalization,
+and safety from availability. A validation plan specifies expected behavior
+under omissions, key changes, restarts, storage tampering, and node failures.
+The submission reports a literature review and design proposal, not
+implementation or benchmark results.
+\end{abstract}
+
+\input{stato_dell_arte}
+
+% References
+\clearpage
+
+\bibliographystyle{plainurl}
+\bibliography{bibliografia}
+
+\end{document}

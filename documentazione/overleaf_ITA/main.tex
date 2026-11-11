@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{
+    pdftitle={IoT-Blockchain Tracker: Stato dell'arte e proposta progettuale},
+    pdfauthor={Orazio Amoruso e Giovanni Natilla}
+}
+
+\title{IoT-Blockchain Tracker:\\Stato dell'arte e proposta progettuale\\
+\large Progetto SAPD -- Gruppo 42\\
+\normalsize Versione italiana di supporto alla lettura}
+\author{Orazio Amoruso, Giovanni Natilla}
+\date{Novembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+La tracciabilità basata sull'IoT collega osservazioni fisiche a registrazioni
+condivise tra le organizzazioni della filiera. Questo documento esamina
+approcci selezionati all'integrazione dei sensori, alla validazione distribuita,
+all'elaborazione degli eventi, alla memorizzazione off-chain e alla condivisione
+interoperabile dei dati. Il confronto motiva le scelte di IoT-Blockchain Tracker,
+una proposta di registro permissioned con quattro validatori per eventi di
+monitoraggio dei container. Il progetto combina un proponente fisso,
+certificati di finalizzazione con tre firme, numeri di sequenza contigui per
+flusso e rotazione delle chiavi dei validatori in funzione dell'altezza dei
+blocchi. La discussione distingue l'integrità delle registrazioni dalla verità
+fisica, l'inclusione degli eventi dalla finalizzazione e la sicurezza dalla
+disponibilità. Un piano di validazione specifica il comportamento atteso in
+presenza di omissioni, sostituzioni delle chiavi, riavvii, manomissioni dello
+storage e guasti dei nodi. Il documento presenta una rassegna della letteratura
+e una proposta progettuale, senza riportare risultati di implementazione o
+benchmark.
+\end{abstract}
+
+\input{stato_dell_arte}
+
+% I titoli delle pubblicazioni e i dati bibliografici restano nella lingua originale.
+\clearpage
+\bibliographystyle{plainurl}
+\bibliography{bibliografia}
+\end{document}

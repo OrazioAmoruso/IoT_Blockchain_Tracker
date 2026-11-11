@@ -1,0 +1,220 @@
+\section{Stato dell'arte e fondamenti teorici}
+\label{sec:stato_arte}
+
+La tracciabilità della filiera richiede alle organizzazioni di scambiarsi registrazioni sui movimenti dei prodotti e sulle condizioni in cui vengono gestiti. I dispositivi Internet of Things (IoT) possono automatizzare la raccolta dei dati, mentre la tecnologia dei registri distribuiti (DLT) può supportare uno storico condiviso i cui aggiornamenti sono verificati da più partecipanti~\cite{dasaklis2022, farina2025}. Questi ruoli sono complementari: acquisire una misura, autenticarne la fonte e concordarne l'inclusione in un registro sono operazioni distinte.
+
+Questa rassegna esamina lavori selezionati sulla tracciabilità basata sull'IoT, sull'elaborazione degli eventi, sulla memorizzazione off-chain e sulla validazione in reti permissioned. Colloca poi \textit{IoT-Blockchain Tracker}, una proposta didattica per registrare eventi di monitoraggio dei container tra quattro organizzazioni. L'obiettivo è motivare le scelte progettuali e delimitarne le garanzie. I meccanismi proposti e gli scenari di validazione descritti nel seguito costituiscono requisiti e attività pianificate; non vengono riportati risultati di implementazione.
+
+\subsection{Ambito della rassegna}
+La rassegna è una sintesi narrativa mirata della letteratura selezionata, non una revisione esaustiva o sistematica. Gli studi applicativi pubblicati tra il 2019 e il 2026 riguardano logistica, filiere alimentari, monitoraggio ambientale e monitoraggio remoto dei pazienti; lavori fondamentali precedenti orientano la discussione sull'opportunità di usare una blockchain, sulla tolleranza ai guasti e sulla progettazione del software. Gli studi vengono confrontati quando descrivono meccanismi architetturali concreti. La revisione delle implementazioni di tracciabilità basate su blockchain di Dasaklis et al.~\cite{dasaklis2022} fornisce un contesto più ampio, mentre i singoli articoli documentano le configurazioni discusse qui.
+
+L'analisi affronta tre domande: quando è giustificata la validazione condivisa, come le osservazioni fisiche raggiungono il registro e quali proprietà derivano dalle ipotesi di fiducia dichiarate. Distingue le funzionalità descritte in un articolo dalle capacità della piattaforma sottostante. I dati prestazionali riportati da studi diversi non vengono trattati come benchmark direttamente confrontabili, poiché i carichi di lavoro e le configurazioni sperimentali differiscono.
+
+\subsection{Modelli di validazione centralizzata e condivisa}
+Un database centralizzato rimane una scelta ragionevole quando i partecipanti accettano un amministratore comune. Replica, controlli degli accessi, backup e registri di audit possono migliorarne la resilienza. Il limite rilevante per questo progetto riguarda quindi la fiducia amministrativa: un'organizzazione che controlla sia le registrazioni sia l'infrastruttura di audit può disporre di un'autorità che gli altri attori non sono disposti ad accettare. W\"ust e Gervais~\cite{wust2018} impostano la scelta della blockchain in funzione della necessità di uno stato condiviso, della presenza di più soggetti che scrivono e della disponibilità di un intermediario fidato.
+
+Per IoT-Blockchain Tracker, il registro permissioned proposto risponde a uno scenario in cui organizzazioni identificate desiderano registrazioni verificabili in modo indipendente e nessun singolo partecipante deve poter finalizzare autonomamente gli aggiornamenti. Ciò non dimostra che una blockchain sia necessaria per qualsiasi applicazione logistica. Non elimina neppure i costi di replica, gestione delle identità, coordinamento operativo o recupero.
+
+\subsection{Il problema dell'oracolo nella blockchain}
+Caldarelli~\cite{caldarelli2020} descrive il problema dell'oracolo come la difficoltà di collegare l'esecuzione sulla blockchain a informazioni esterne affidabili. L'accordo su una registrazione digitale non dimostra la verità dell'osservazione fisica che essa rappresenta. La firma di un dispositivo può autenticare un messaggio rispetto a una chiave registrata, ma non può provare che un sensore sia stato installato e calibrato correttamente o protetto dalle manomissioni. Analogamente, un timestamp fornito da un dispositivo non costituisce una prova indipendente della cronologia fisica.
+
+Moudoud et al.~\cite{moudoud2019} propongono un'architettura per la filiera alimentare che combina dispositivi IoT, nodi proxy, smart contract e una rete di oracoli. La verifica degli oracoli prevede il confronto dei dati dei sensori con altre osservazioni e la raccolta di più approvazioni. Ciò mostra che la validazione delle osservazioni introduce ulteriori fonti informative e ipotesi di fiducia. IoT-Blockchain Tracker non implementa una rete indipendente di oracoli: i controlli sulle sequenze riguardano la struttura delle registrazioni inviate e il monitoraggio riguarda ritardi ed eventi pendenti. Nessuno dei due meccanismi risolve il problema della veridicità delle misure.
+
+Il progetto distingue pertanto tre responsabilità. Il livello di acquisizione produce le misure e, quando fattibile, le firma sul dispositivo. I nodi validatori controllano firme, autorizzazioni e regole di sequenza prima di votare. L'applicazione interpreta le registrazioni finalizzate per individuare possibili aperture dei container o altre anomalie. L'analisi può avvenire dopo la finalizzazione, senza includere le soglie locali della dashboard nelle regole di validità dei blocchi. Se i vincoli hardware richiedono di firmare sul gateway, la fonte autenticata è il gateway; questa alternativa non deve essere presentata come equivalente a una firma generata dal dispositivo.
+
+\subsection{Sistemi IoT e blockchain per la tracciabilità della filiera}
+L'integrazione di dispositivi IoT e registri distribuiti è stata studiata per la tracciabilità della filiera in diversi domini applicativi~\cite{dasaklis2022, ugochukwu2022}. I lavori selezionati comprendono sia prototipi su blockchain pubbliche sia piattaforme permissioned che coinvolgono organizzazioni identificate.
+
+Ashraf e Heavey~\cite{ashraf2023} descrivono un prototipo che integra la blockchain pubblica \textit{Solana} con dispositivi Sensit e un gateway cloud Sigfox. Il sistema raccoglie misure ambientali e sullo stato della spedizione, tra cui temperatura, inclinazione e apertura della porta. Questo lavoro illustra l'integrazione di un'infrastruttura IoT esistente con un registro pubblico. Un simile deployment richiede anche decisioni sui costi delle transazioni, sulla dipendenza dall'infrastruttura di rete esterna e sulla riservatezza dei dati di spedizione.
+
+Pugliese et al.~\cite{pugliese2025} presentano una piattaforma di tracciabilità della filiera lattiero-casearia basata su \textit{Hyperledger Fabric}, con due organizzazioni che rappresentano allevatori e produttori. L'implementazione acquisisce temperatura e umidità da un dispositivo basato su Arduino tramite script Python, memorizza le letture in file JSON e le passa alle invocazioni dei chaincode. Controlli degli accessi organizzativi e una politica di approvazione che coinvolge entrambe le organizzazioni regolano la registrazione delle attività della filiera. Il lavoro offre un esempio di integrazione tramite script tra acquisizione fisica e registro permissioned.
+
+La piattaforma \textit{BlockSupply}~\cite{zineb2024} combina smart contract Solidity con un'interfaccia React e Web3.js. L'implementazione descritta distribuisce i contratti su una rete locale Ganache e supporta il tracciamento dei prodotti e la gestione degli accessi degli utenti. Nella filiera del tè, Xu et al.~\cite{xu2023} implementano \textit{DeTea} utilizzando \textit{FISCO-BCOS}, dispositivi IoT che comunicano tramite MQTT e IPFS per i materiali supplementari. L'approccio combina tracciabilità e monitoraggio ambientale con incentivi alla segnalazione di comportamenti scorretti.
+
+Farina et al.~\cite{farina2025} studiano la tracciabilità agroalimentare interoperabile attraverso la piattaforma \textit{METRIQA}, integrando dati IoT, registri distribuiti e componenti dello spazio dati IDS. Il dimostratore comprende tre nodi \textit{Hyperledger Besu} con consenso Clique, insieme a un client IoT e a un connettore IDS. L'attenzione è rivolta alla condivisione controllata dei dati e all'interoperabilità tra organizzazioni.
+
+Iqbal e Butt~\cite{iqbal2020} esaminano un diverso caso d'uso agricolo: rilevare intrusioni di animali, attivare un sistema di allontanamento e notifica e segnalare gli incidenti a un sistema di gestione dell'azienda agricola che può partecipare a una blockchain. La distinzione tra rilevamento locale e segnalazione condivisa degli incidenti è pertinente al monitoraggio dei container. In entrambi i casi, i meccanismi di acquisizione e risposta devono essere valutati separatamente dal ruolo di registrazione svolto dal ledger.
+
+\subsection{Architetture a eventi, elaborazione di eventi complessi e acquisizione dei dati}
+Separare l'acquisizione della telemetria dall'elaborazione sul registro può aiutare a gestire il volume dei dati e i costi di elaborazione~\cite{rosabilbao2023, tiwari2026}. La pipeline appropriata dipende dal carico applicativo e dai requisiti operativi.
+
+Rosa-Bilbao et al.~\cite{rosabilbao2023} propongono \textit{CEPEDALoCo}, un'architettura low-code che integra Node-RED, il motore Siddhi per il Complex Event Processing (CEP) e Apache Kafka. Nel caso di studio, la pipeline elabora misure ambientali e registra su Polygon gli eventi complessi rilevati. L'architettura mostra come separare la correlazione degli eventi dall'interazione con la blockchain attraverso componenti low-code riutilizzabili.
+
+Tiwari et al.~\cite{tiwari2026} descrivono un'architettura per il monitoraggio remoto dei pazienti che separa l'acquisizione basata su Kafka da una blockchain permissioned personalizzata con consenso ispirato a PBFT. Il progetto classifica i dati per la gestione on-chain o off-chain, usa il partizionamento per chiave per preservare l'ordinamento per dispositivo e descrive controlli basati su nonce o sequenze contro gli attacchi di replay. L'articolo riporta anche revoca on-chain e rotazione delle chiavi dei dispositivi. Questi meccanismi affrontano questioni correlate di ordinamento e gestione delle credenziali, ma il loro ambito deve essere distinto dalla finalizzazione contigua per sessione e dalla rotazione delle chiavi dei validatori del prototipo proposto.
+
+\paragraph{Motivazione della scelta architetturale del progetto.}
+IoT-Blockchain Tracker riguarda eventi discreti dei container, con una frequenza di trasmissione controllata. Il progetto proposto utilizza quindi l'invio HTTP a tutti e quattro i validatori e un database SQLite separato per ogni nodo, evitando il deployment e l'amministrazione aggiuntivi di un message broker. Si tratta di un compromesso relativo all'ambito e alla complessità, non di una rivendicazione di prestazioni superiori. Il recupero da errori temporanei di consegna dipende dalla conservazione degli eventi per la ritrasmissione e dalla gestione idempotente degli invii ripetuti; HTTP e SQLite da soli non forniscono queste proprietà. La contiguità è imposta separatamente dalle regole di accettazione dei validatori.
+
+\subsection{Memorizzazione ibrida off-chain e sicurezza nelle architetture distribuite}
+La memorizzazione ibrida e la sicurezza dei canali degli eventi affrontano problemi differenti: la prima limita la quantità di dati replicati sul registro, mentre la seconda protegge l'invio e l'elaborazione dei dati~\cite{ugochukwu2024, chaudhari2025}.
+
+Ugochukwu et al.~\cite{ugochukwu2024} propongono un modello logistico che combina smart contract Ethereum con storage IPFS. Le operazioni descritte comprendono la registrazione di utenti e dispositivi, l'invio di dati IoT cifrati e firmati e la memorizzazione e il recupero di file attraverso i relativi hash IPFS. Ciò illustra la separazione tra registrazioni applicative e memorizzazione dei file. La verifica dell'hash può rilevare una discrepanza rispetto al contenuto referenziato, ma non garantisce di per sé la disponibilità continuativa del file o l'accuratezza delle misure fisiche.
+
+Chaudhari et al.~\cite{chaudhari2025} discutono minacce alle architetture a eventi, tra cui l'iniezione di eventi non autorizzati e le violazioni dell'integrità. L'approccio EDOM dichiarato dagli autori combina monitoraggio, rilevamento delle anomalie e validazione degli eventi supportata dalla blockchain. Questo contributo offre un contesto per la sicurezza dei canali degli eventi; non viene usato qui come prova di una regola specifica che richieda progressivi contigui per dispositivo e sessione. Tale regola è un requisito progettuale esplicito di IoT-Blockchain Tracker e richiede una propria validazione.
+
+\subsection{Validazione permissioned, sicurezza e avanzamento}
+L'appartenenza a una rete permissioned identifica i partecipanti autorizzati a validare le registrazioni; non definisce, da sola, come raggiungano un accordo o recuperino dai guasti. Il protocollo Practical Byzantine Fault Tolerance (PBFT) di Castro e Liskov~\cite{castro1999} è un esempio fondamentale di esecuzione replicata con ipotesi esplicite sui guasti e un meccanismo di cambio vista. Una soglia di firme, da sola, non deve essere equiparata al protocollo PBFT completo.
+
+Questa distinzione è importante nel mettere in relazione gli studi selezionati con IoT-Blockchain Tracker. Tiwari et al.~\cite{tiwari2026} descrivono fasi ispirate a PBFT, mentre Pugliese et al.~\cite{pugliese2025} descrivono politiche di approvazione organizzativa in Fabric. Il tracker proposto utilizza invece un proponente fisso, validazione indipendente e certificati con tre firme. L'argomento di sicurezza dipende dall'intersezione dei quorum e da vincoli di voto persistenti; la capacità di avanzare rimane condizionata al proponente e ai voti disponibili. La sezione~\ref{subsec:threat_model} esplicita tali condizioni.
+
+\subsection{Confronto della letteratura}
+\label{subsec:matrice_comparativa}
+La tabella~\ref{tab:matrice_comparativa} confronta sette studi selezionati con l'architettura proposta di IoT-Blockchain Tracker. Il confronto considera la tecnologia del registro, la pipeline di acquisizione ed elaborazione dei dati e l'obiettivo architetturale principale di ciascun contributo. Queste dimensioni descrivono gli approcci riportati negli articoli; non costituiscono una graduatoria di sicurezza o prestazioni.
+
+\begin{table}[htbp]
+\centering
+\caption{Confronto tra studi selezionati e architettura proposta di IoT-Blockchain Tracker.}
+\label{tab:matrice_comparativa}
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Studio / Progetto} & \textbf{Tecnologia del registro} & \textbf{Pipeline dei dati} & \textbf{Obiettivo architetturale} \\ \hline
+Ashraf \& Heavey~\cite{ashraf2023}
+& Solana (blockchain pubblica)
+& Dispositivi Sensit e gateway cloud Sigfox
+& Integrazione di misure IoT con la tracciabilità della filiera
+\\ \hline
+Pugliese et al.~\cite{pugliese2025}
+& Hyperledger Fabric
+& Sensori Arduino, script Python, file JSON e invocazioni dei chaincode
+& Tracciabilità lattiero-casearia con politiche organizzative di accesso e approvazione
+\\ \hline
+Xu et al.~\cite{xu2023}
+& FISCO-BCOS e IPFS
+& Dispositivi IoT che comunicano tramite MQTT
+& Tracciabilità del tè, monitoraggio automatico e incentivi alla segnalazione di comportamenti scorretti
+\\ \hline
+Rosa-Bilbao et al.~\cite{rosabilbao2023}
+& Integrazione compatibile con EVM; Polygon nel caso di studio
+& Node-RED, Kafka e Siddhi CEP
+& Elaborazione low-code e registrazione degli eventi complessi rilevati
+\\ \hline
+Tiwari et al.~\cite{tiwari2026}
+& Blockchain permissioned personalizzata con consenso ispirato a PBFT
+& Acquisizione basata su Kafka e classificazione dei dati critici
+& Monitoraggio remoto dei pazienti con acquisizione disaccoppiata dall'elaborazione sul registro
+\\ \hline
+Ugochukwu et al.~\cite{ugochukwu2024}
+& Ethereum e IPFS
+& Invio di dati IoT e memorizzazione distribuita dei file
+& Gestione logistica che combina smart contract e storage off-chain
+\\ \hline
+Farina et al.~\cite{farina2025}
+& Hyperledger Besu con consenso Clique nel dimostratore
+& Client IoT e connettore allo spazio dati IDS
+& Tracciabilità agroalimentare interoperabile e condivisione controllata dei dati
+\\ \hline
+\textbf{IoT-Blockchain Tracker (proposto)}
+& Registro permissioned con quattro validatori e certificati di finalizzazione con tre firme
+& Invio HTTP a tutti i validatori; persistenza SQLite locale
+& Progressivi contigui per flusso, rotazione delle chiavi dei validatori e limiti espliciti del proponente fisso
+\\ \hline
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Nota:} Le voci riassumono i meccanismi descritti negli articoli selezionati, comprese le configurazioni dei casi di studio quando specificate. La riga di IoT-Blockchain Tracker descrive il progetto proposto, non risultati validati sperimentalmente. L'omissione di una funzionalità dalla tabella non implica che uno studio o la piattaforma sottostante ne siano privi.
+\end{minipage}
+\endgroup
+\end{table}
+
+\paragraph{Analisi dei risultati del confronto.}
+Gli studi selezionati affrontano requisiti diversi, tra cui integrazione dei sensori, politiche di approvazione organizzativa, elaborazione degli eventi, memorizzazione off-chain e condivisione interoperabile dei dati. Ad esempio, Pugliese et al.~\cite{pugliese2025} descrivono un'integrazione con Hyperledger Fabric basata su script, mentre Rosa-Bilbao et al.~\cite{rosabilbao2023} combinano componenti low-code, un message broker e l'elaborazione di eventi complessi. Questi approcci illustrano scelte di integrazione differenti, anziché un'unica architettura preferibile.
+
+Il confronto richiede inoltre di distinguere garanzie correlate ma diverse. Tiwari et al.~\cite{tiwari2026} descrivono il partizionamento Kafka per chiave per preservare l'ordinamento per dispositivo, controlli basati su nonce o sequenze contro il replay e revoca on-chain con rotazione delle chiavi dei dispositivi. Questi meccanismi non devono essere confusi con i requisiti specifici del prototipo proposto: i validatori rifiutano la finalizzazione di un evento se mancano predecessori nello stesso flusso dispositivo--sessione e le modifiche delle chiavi dei validatori diventano efficaci a un'altezza di blocco specificata.
+
+IoT-Blockchain Tracker adotta comunicazione HTTP diretta e persistenza locale per limitare la complessità infrastrutturale nell'ambito di un prototipo didattico. Il progetto separa esplicitamente l'inclusione degli eventi, controllata da un proponente fisso, dalla finalizzazione dei blocchi, che richiede le firme di almeno tre identità distinte di validatori. Il proponente può comunque ritardare o escludere eventi e l'avanzamento dipende dalla sua disponibilità e collaborazione. Queste scelte definiscono l'ambito e i compromessi del prototipo; non dimostrano superiorità rispetto ai sistemi esaminati o novità scientifica.
+
+\FloatBarrier
+
+\section{Architettura proposta e modello di fiducia}
+\label{subsec:posizionamento_progetto}
+IoT-Blockchain Tracker è proposto come un piccolo registro permissioned per registrare eventi di monitoraggio dei container. Le quattro identità dei validatori rappresentano Produttore ($V_1$), Trasportatore ($V_2$), Magazzino destinatario ($V_3$) ed Ente Ispettore ($V_4$). Ogni nodo mantiene il proprio database SQLite. Tutti i nodi partono dalla stessa configurazione iniziale fidata (genesis), dallo stesso identificativo di rete, dalle stesse identità dei validatori e dalle stesse regole di validazione. La composizione della rete è fissa; la sostituzione di una chiave non crea una nuova identità di validatore.
+
+\subsection{Acquisizione e invio degli eventi}
+Il percorso di acquisizione previsto firma ogni registrazione prima che lasci il dispositivo. La piattaforma hardware e la fattibilità della firma sul dispositivo devono ancora essere validate; un ESP32 è un'opzione, non un'implementazione già assunta. Ogni evento firmato deve vincolare rete, identità del dispositivo, sessione, numero di sequenza, identificativo dell'evento e campi rilevanti del payload attraverso una codifica deterministica e versionata. Tipi di messaggio distinti devono avere contesti di firma distinti. Questi requisiti impediscono interpretazioni ambigue e riutilizzi delle firme tra contesti diversi; le codifiche esatte richiedono specifiche a livello di implementazione e vettori di test condivisi.
+
+Il gateway conserva le registrazioni per la ritrasmissione e le invia indipendentemente a tutti e quattro i nodi tramite HTTP. I nodi verificano e memorizzano in modo persistente le registrazioni ammissibili, gestendo gli invii ripetuti in modo idempotente. Una risposta HTTP positiva, la ricezione locale durevole e la finalizzazione sul registro rappresentano stati differenti. Tutte le letture previste dalla politica di campionamento della dimostrazione vengono conservate; il rilevamento delle anomalie non giustifica l'eliminazione silenziosa delle letture non critiche prima dell'invio. Gli insiemi locali di eventi pendenti possono differire tra nodi a causa dei diversi tempi di consegna.
+
+\subsection{Proponente fisso e finalizzazione dei blocchi}
+L'Ente Ispettore ($V_4$) è il proponente fisso dei blocchi. Questa assegnazione organizzativa assume che non abbia un interesse commerciale diretto nella spedizione, ma non fornisce una garanzia tecnica di comportamento onesto. Il proponente seleziona gli eventi pendenti e costruisce un blocco per l'altezza successiva. Ogni validatore verifica indipendentemente la proposta rispetto allo stesso stato finalizzato e verificato, controllando rete, altezza, hash del blocco precedente, firme delle transazioni, autorizzazioni, duplicati e regole di sequenza.
+
+Un voto vincola identificativo di rete, altezza e hash del blocco. Prima di rilasciare il voto, un validatore onesto registra in modo durevole l'hash scelto per la propria identità a quella rete e altezza. Ripetere lo stesso voto è idempotente; un hash incompatibile viene rifiutato, anche dopo un riavvio. Un timeout non cancella mai il voto e non consente una sostituzione incompatibile. Un nodo che perde lo stato dei voti o non può considerarlo affidabile deve sospendere il voto finché non siano state stabilite le condizioni di recupero.
+
+Almeno tre firme valide di identità distinte di validatori sullo stesso blocco costituiscono il suo certificato di finalizzazione. Qualsiasi nodo che riceve il blocco e un certificato valido può verificarli e applicarli, purché abbia verificato lo storico precedente. Su ogni nodo, il salvataggio del blocco finalizzato, del certificato e dello stato applicativo risultante deve essere atomico. Il collegamento tramite hash permette di rilevare modifiche ai contenuti; l'accettazione dello storico richiede anche firme, certificati e transizioni di stato validi. Il database locale di un partecipante non costituisce un'autorità per modificare lo stato finalizzato degli altri.
+
+\subsection{Contiguità delle sequenze e limiti rispetto alla censura}
+Gli eventi sono ordinati all'interno di un flusso identificato dalla coppia (dispositivo, sessione). I validatori richiedono numeri di sequenza contigui rispetto allo stato finalizzato del flusso. Un evento ricevuto prima di un predecessore mancante viene mantenuto in attesa e non può essere finalizzato fino al recupero di tale predecessore. Eventi consecutivi possono essere inclusi nello stesso blocco se il loro ordine soddisfa la regola. Timestamp e ordine locale di arrivo non sostituiscono la validazione della sequenza.
+
+Ciò impedisce a un validatore onesto di accettare un evento successivo saltando un evento intermedio dello stesso flusso. Non obbliga il proponente a includere l'evento mancante: il proponente può escluderlo insieme a tutti i successivi, oppure omettere un intero flusso. Gli eventi fisici mai registrati dal dispositivo non possono essere ricostruiti dal ledger. Le regole di apertura delle sessioni e di riavvio devono essere specificate e verificate affinché l'avvio di una nuova sessione non aggiri silenziosamente una lacuna; senza tali regole non si assume continuità tra sessioni.
+
+È prevista una dashboard in polling che confronti le registrazioni pendenti osservate localmente con quelle finalizzate e verificate. Un evento che resta pendente oltre una soglia configurata può generare un allarme per ritardo di inclusione. Osservare l'avanzamento di altri flussi può aiutare a distinguere un ritardo selettivo da uno stallo dell'intera catena, ma non dimostra una censura intenzionale. Il silenzio di un flusso mai osservato è rilevabile solo se esiste un'aspettativa indipendente di attività. Le soglie di monitoraggio influiscono sugli allarmi, non sulla validità deterministica dei blocchi.
+
+\subsection{Rotazione delle chiavi dei validatori}
+Le identità dei validatori rimangono stabili, mentre le chiavi pubbliche sono versionate per altezza di blocco. La transazione proposta per ruotare la chiave di un validatore richiede l'autorizzazione esplicita di \emph{tutte e tre le altre identità di validatori}. Queste firme vincolano l'esatto contenuto della transazione, compresi l'identità interessata e la chiave sostitutiva. Sono separate dai voti che costituiscono il certificato di finalizzazione del blocco contenente la transazione. Tre firme arbitrarie, firme duplicate o l'approvazione del validatore interessato al posto di un altro non soddisfano la regola di autorizzazione.
+
+Se la rotazione viene finalizzata nel blocco $H$, la chiave sostitutiva diventa attiva da $H+1$. Il blocco $H$ e il suo certificato vengono verificati con la configurazione precedente. I blocchi storici restano verificabili con le chiavi valide alle rispettive altezze e le configurazioni successive devono essere ricostruite dalle rotazioni finalizzate e verificate. Cambiare chiave non crea un voto aggiuntivo e non elimina lo stato dei voti: il vincolo di voto unico è indicizzato per identità stabile del validatore, rete e altezza.
+
+Il formato della transazione deve vincolare la rete e la versione della configurazione applicabile e impedire il replay di autorizzazioni obsolete. L'ammissibilità della nuova chiave, la gestione di rotazioni concorrenti e il possesso della nuova chiave privata richiedono regole implementative esplicite. Il meccanismo descritto riguarda le chiavi dei validatori, non quelle dei dispositivi. Richiede inoltre un proponente operativo e collaborativo e voti sufficienti; una rotazione autorizzata non può aggirare un proponente che rifiuta di includerla.
+
+\subsection{Ipotesi di sicurezza e limiti di disponibilità}
+\label{subsec:threat_model}
+L'argomento di sicurezza assume funzioni hash resistenti alle collisioni, firme non falsificabili per le chiavi non compromesse, una configurazione iniziale comune e fidata, validazione deterministica e stato durevole del voto unico sui nodi onesti. Consente il controllo avversario di al massimo un'identità di validatore nella configurazione applicabile. L'indipendenza indica un controllo amministrativo separato nello scenario previsto; processi eseguiti su un host condiviso non forniscono tale indipendenza rispetto all'amministratore dell'host.
+
+Per due certificati alla stessa altezza, ciascuno contenente tre delle quattro identità, gli insiemi dei firmatari $Q_1$ e $Q_2$ soddisfano
+\[
+  |Q_1 \cap Q_2| \geq 3 + 3 - 4 = 2.
+\]
+Con al massimo un'identità compromessa, l'intersezione contiene un validatore onesto. La sua regola persistente di voto unico gli impedisce di firmare due hash diversi alla stessa altezza. Partendo da uno storico comune verificato, questo argomento esclude certificati incompatibili alla prima altezza di divergenza, sotto le ipotesi dichiarate. È un argomento di sicurezza condizionato, non l'affermazione che il prototipo implementi PBFT o sia stato verificato formalmente.
+
+L'avanzamento richiede condizioni operative più restrittive. È tollerabile l'indisponibilità di un nodo diverso dal proponente se il proponente e gli altri due validatori collaborano, rimangono reciprocamente raggiungibili e non hanno già espresso voti incompatibili. Due validatori indisponibili impediscono di ottenere un certificato con tre firme. Un proponente indisponibile o non collaborativo può bloccare l'avanzamento anche quando gli altri tre nodi sono operativi. Anche l'invio di proposte incompatibili a nodi diversi può dividere i voti persistenti e arrestare la catena. Non sono previsti elezione automatica del leader, cambio vista o sblocco dei voti basato su timeout.
+
+Il controllo di due identità invalida l'argomento dell'intersezione; non rende valido un certificato con due firme. La compromissione delle chiavi deve includere le copie delle chiavi private conservate da un attaccante, non solo il controllo attuale di un processo. La rotazione non può annullare firme passate né individuarne il reale momento di creazione. La verifica storica e il recupero dipendono pertanto da uno storico affidabile delle configurazioni e da un avvio fidato; non si rivendica protezione dall'accumulo illimitato di vecchie chiavi.
+
+\subsection{Recupero e limiti dell'infrastruttura}
+Se il proponente non è disponibile, non vengono prodotte nuove proposte di blocco. In caso di sospetta compromissione o stato incoerente, una procedura amministrativa eccezionale richiede di sospendere proposta e voto, conservare i dati del registro e i voti pendenti e riconciliare tra organizzazioni i certificati verificati e lo storico delle configurazioni. Le condizioni di ripartenza devono essere concordate esplicitamente. Cancellare i voti per consentire una firma incompatibile non è un passo di recupero sicuro. Un protocollo completo di recupero resta esterno ai meccanismi automatici del prototipo; quando non è possibile stabilire una prosecuzione sicura, i nodi rimangono sospesi.
+
+Per la dimostrazione è previsto Docker Compose, con un database per nodo. Un singolo host fisico resta un dominio comune di guasto e compromissione; il deployment illustra quindi il comportamento del protocollo, non la sicurezza di infrastrutture indipendenti. Anche l'autenticazione sul dispositivo dipende dalla protezione della chiave di firma e del percorso di acquisizione. Autenticazione e autorizzazione degli endpoint, limiti sugli input e protezione del trasporto devono essere specificati separatamente: i payload firmati, da soli, non forniscono riservatezza o resistenza alla negazione del servizio.
+
+\subsection{Progettazione del software e testabilità}
+La scomposizione proposta separa acquisizione, validazione, voto, persistenza, trasporto e monitoraggio. Adapter e Strategy sono design pattern GoF~\cite{gamma1994}; Repository è un pattern di persistenza~\cite{fowlerRepository}.
+\begin{itemize}
+    \item \textbf{Adapter:} L'acquisizione hardware e un simulatore software espongono un'interfaccia comune, consentendo esperimenti ripetibili senza richiedere un sensore fisico per ogni test.
+    \item \textbf{Strategy:} Politiche intercambiabili di rilevamento delle anomalie supportano alternative come soglie immediate o isteresi con una condizione sulla durata. Non sostituiscono i controlli obbligatori su firme, autorizzazioni o sequenze.
+    \item \textbf{Repository:} Le interfacce di persistenza separano le operazioni di dominio dall'accesso SQL. L'implementazione deve preservare i confini transazionali per lo stato finalizzato e i voti durevoli; l'astrazione da sola non garantisce atomicità.
+\end{itemize}
+Si tratta di intenzioni progettuali la cui implementazione e i cui benefici dovranno essere valutati nelle successive attività del progetto.
+
+\section{Validazione pianificata}
+\label{subsec:piano_validazione}
+Gli scenari seguenti definiscono il comportamento atteso per la validazione futura. Non costituiscono test eseguiti o risultati sperimentali. Ogni esecuzione dovrebbe conservare input, identità dei nodi, altezze verificate del registro, certificati, registrazioni dei voti ed esiti osservati. L'evidenza dei test può dimostrare il comportamento nelle configurazioni provate; non sostituisce le ipotesi dichiarate e non dimostra una tolleranza ai guasti senza limiti.
+
+\subsection{Integrità, ordinamento e inclusione degli eventi}
+Inviare un evento valido e firmato e verificare che un certificato con tre identità consenta una sola applicazione della relativa modifica di stato. Alterare il payload o la firma, usare un identificativo di rete errato e ripetere un evento già finalizzato. Le registrazioni non valide devono essere rifiutate e gli invii validi ripetuti non devono produrre modifiche di stato duplicate.
+
+Per una sessione attiva autorizzata, inviare $seq=1$ e poi $seq=3$. Quest'ultimo evento deve rimanere pendente. Dopo aver consegnato $seq=2$, verificare la finalizzazione nell'ordine di sequenza, in blocchi diversi oppure all'interno di un singolo blocco correttamente ordinato. Verificare le regole di riavvio e apertura delle sessioni affinché una lacuna irrisolta non possa essere aggirata silenziosamente.
+
+Per verificare l'esclusione selettiva, consegnare eventi firmati a tutti e quattro i nodi ma configurare il proponente affinché ometta un flusso continuando a includere gli altri. La dashboard dovrebbe segnalare un ritardo di inclusione per gli eventi pendenti osservati dopo la soglia configurata, senza dichiarare censura intenzionale o inclusione forzata. Interrompere separatamente la consegna sul gateway per mostrare che il silenzio di rete e l'omissione del proponente sono condizioni diverse.
+
+\subsection{Autorizzazione delle chiavi, attivazione e verifica storica}
+Richiedere la rotazione di $V_1$ usando solo le autorizzazioni di $V_2$ e $V_3$, quindi provare firmatari duplicati, una rete errata e riferimenti a configurazioni obsolete. In ogni caso l'autorizzazione deve fallire. Raccogliere poi autorizzazioni valide da $V_2$, $V_3$ e $V_4$, modificare dopo la firma la chiave sostitutiva proposta e verificare il rifiuto. Nessuna transazione fallita deve aggiornare parzialmente lo stato delle chiavi.
+
+Finalizzare una rotazione autorizzata nel blocco $H$. Verificare $H$ con la configurazione precedente, rifiutare l'uso anticipato della nuova chiave e accettarla per l'identità interessata da $H+1$. Rifiutare la vecchia chiave per i nuovi voti da $H+1$, continuando a verificare i certificati storici con le configurazioni applicabili. Le firme di due chiavi appartenenti alla stessa identità non devono mai contare come due firmatari del certificato. Il rifiuto della vecchia chiave verifica l'ammissibilità delle chiavi; la conservazione del vincolo di voto unico richiede i controlli distinti sul riavvio descritti sotto.
+
+\subsection{Voti persistenti e manomissione della persistenza locale}
+Far votare un nodo onesto per l'hash di blocco $A$ a una certa altezza, riavviarlo e richiedere un voto per un hash diverso $B$ alla stessa rete e altezza. La richiesta incompatibile deve fallire, mentre la ritrasmissione del voto per $A$ rimane idempotente. Dopo una rotazione finalizzata, ripetere l'esperimento di riavvio usando la chiave sostitutiva attiva e verificare che le registrazioni dei voti rimangano indicizzate per la stessa identità. Un riavvio non deve cancellare i voti storici o consentire di riscrivere decisioni precedenti.
+
+Modificare un payload finalizzato, un blocco, un certificato o una registrazione dello storico delle chiavi nel database locale di $V_2$. All'avvio o durante un audit, la verifica di hash, firme, certificati e transizioni valide deve rilevare l'incoerenza. Gli altri nodi devono rifiutare lo storico alterato senza affidarsi a una maggioranza di digest non autenticati. Il ripristino di una vecchia copia del database che distrugga anche lo stato durevole dei voti viola l'ipotesi di persistenza del nodo onesto e richiede sospensione e recupero amministrativo; non si rivendica una protezione automatica contro manomissioni arbitrarie a livello di host.
+
+\subsection{Guasti dei nodi e avanzamento condizionato}
+Arrestare il nodo non proponente $V_2$ e verificare che $V_1$, $V_3$ e $V_4$ possano finalizzare una proposta valida quando comunicazione e stato dei voti lo consentono. Arrestare poi due validatori e verificare che nessun nuovo blocco venga finalizzato con meno di tre identità. Arrestare il proponente $V_4$ e verificare che non avvengano sostituzioni automatiche o voti incompatibili autorizzati da un timeout.
+
+Introdurre proposte incompatibili a una stessa altezza e verificare che i nodi onesti preservino i voti registrati anche se l'avanzamento si interrompe. Infine, simulare un'interruzione dopo la formazione di un certificato ma prima che raggiunga tutti i nodi. La ritrasmissione del blocco e del certificato verificati dovrebbe consentire ai nodi arretrati di riallinearsi senza nuovi voti incompatibili. Registrare la latenza di finalizzazione e la frequenza sostenibile degli eventi con il carico della dimostrazione; non si dichiarano anticipatamente risultati di prestazioni o scalabilità.
+
+\section{Conclusioni}
+I lavori esaminati offrono diversi modi per combinare acquisizione dai sensori e tracciabilità verificabile: integrazione con registri pubblici, approvazione organizzativa permissioned, middleware di elaborazione degli eventi, storage off-chain e condivisione federata dei dati. I loro obiettivi differenti impediscono una semplice graduatoria basata sulla presenza delle stesse funzionalità di questo progetto.
+
+IoT-Blockchain Tracker si concentra su un progetto di dimensioni contenute e facilmente esaminabile, con validazione indipendente, progressivi contigui per flusso, voti persistenti e modifiche delle chiavi dei validatori in funzione dell'altezza. Le garanzie sono condizionate: le firme non dimostrano la verità fisica, i certificati non impongono l'inclusione degli eventi e il proponente fisso limita la disponibilità. La validazione pianificata affronta direttamente questi limiti. Il passo successivo consiste nello specificare i dettagli ancora aperti su messaggi, sessioni, hardware e recupero, implementare il prototipo e riportare evidenze riproducibili rispetto ai requisiti definiti qui.
