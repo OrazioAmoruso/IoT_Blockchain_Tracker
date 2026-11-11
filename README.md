@@ -9,7 +9,6 @@ IoT e un registro permissioned condiviso da quattro organizzazioni.
 
 ## Stato del progetto
 
-La proposta progettuale, incluse le ultime integrazioni, è approvata dai tutor.
 Il progetto è nella fase di organizzazione e specifica: il prototipo non è
 ancora implementato e non sono disponibili risultati sperimentali.
 
