@@ -3,6 +3,9 @@
 Questo flusso iniziale è una proposta da concordare tra i due membri.
 Le assegnazioni personali saranno registrate nelle issue dopo l'accordo.
 
+La [proposta di divisione del lavoro e le prime issue](documentazione/PIANO_COLLABORAZIONE.md)
+definisce il primo traguardo da discutere insieme.
+
 ## Attività e integrazione
 
 1. Aprire una issue con obiettivo, responsabile, dipendenze e criteri di
