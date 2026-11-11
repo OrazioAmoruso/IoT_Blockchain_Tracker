@@ -39,10 +39,6 @@ Le prime sei issue producono documenti e accordi, senza codice applicativo.
 La verifica pratica della firma sull'hardware deve iniziare subito dopo questa
 breve preparazione, insieme al primo incremento software.
 
-I codici P01–P06 sono riferimenti di pianificazione, non numeri GitHub.
-Creare le issue copiando titolo e contenuto qui sotto; dopo la creazione
-sostituire i riferimenti alle dipendenze con i numeri effettivi delle issue.
-Il responsabile indicato è proposto: assegnarlo su GitHub dopo l'accordo.
 
 ## P01 — Concordare responsabilità e disponibilità del team
 
