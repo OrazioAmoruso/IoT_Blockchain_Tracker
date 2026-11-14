@@ -68,7 +68,7 @@ Dispositivo ──► Adapter di acquisizione ──► Gateway
                                               └── buffer persistente e reinvii HTTP ──► Nodo 4
 
 Nodi validatori ◄──────────── HTTP tra nodi per proposta, voto e certificato ────────────►
-Dashboard ── polling HTTP in sola lettura ──► nodi
+Browser dashboard ── polling HTTP ──► route interne Next.js ── chiamate server-side ai nodi (token `reader` solo sul server)
 
 Ogni nodo: trasporto ──► applicazione/composizione ──► dominio
            persistenza ◄─────────────────────────────┘ (porte Repository del dominio)
