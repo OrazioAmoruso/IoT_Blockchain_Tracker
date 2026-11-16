@@ -1,12 +1,12 @@
 # P04 — Eventi firmati, sequenze e sessioni
 
 **Referente:** Orazio Amoruso. **Revisore:** Giovanni Natilla.
-**Stato:** proposta v1 da revisionare, non contratto già approvato o implementato.
+**Stato:** contratto documentale v1 integrato in `main`; implementazione e interoperabilità hardware da verificare.
 
-Dipendenze: [P02](caso_uso.md) e proposta P03 fornita dal team. Nella copia
-locale consultata P03 non è ancora presente; la sua approvazione non è presunta.
-P02 risulta ancora marcato come proposta: le modifiche concordate in revisione
-devono essere riportate anche qui. P05 definirà HTTP, P06 verificherà hardware.
+Dipendenze: [P02](caso_uso.md) e [P03](stack_architettura.md), presenti nella
+stessa cartella. [P05](api.md) definisce il trasporto HTTP; [P06](piano_hardware.md)
+pianifica le prove hardware. Ogni modifica concordata dei contratti deve essere
+riportata nei documenti dipendenti prima dell'implementazione.
 
 ## 1. Decisioni e notazione
 
@@ -128,8 +128,10 @@ I soggetti devono avere i ruoli attesi e il dispositivo deve essere autorizzato.
 
 La creazione finalizzata autorizza l'unica sessione della spedizione.
 Si registra anche l'associazione al profilo di misura immutabile del genesis:
-tipo, unità, scala e intervallo di valore ammesso saranno selezionati in P06
-prima di avviare la rete. Non sono decisi arbitrariamente da ogni lettura.
+tipo, unità, scala e intervallo sono selezionati nel piano P06: `hc_echo_us`,
+microsecondi interi 0–30000, scala 1, 0 come timeout e non distanza zero.
+Questo profilo va configurato coerentemente nel genesis prima di avviare la rete
+e verificato nelle prove; non è deciso arbitrariamente da ogni lettura.
 Il produttore può solo scegliere associazioni già consentite dalla configurazione.
 
 ### SHIPMENT_COLLECTED
@@ -229,7 +231,8 @@ Il gateway conserva gli eventi fino a finalizzazione verificabile oppure
 rifiuto definitivo motivato. Un'attesa o un HTTP 2xx non bastano a cancellarli.
 Quando un limite di coda/spazio impedisce ricezione durevole, comunicarlo
 esplicitamente affinché il mittente ritenti: non dichiarare accettati eventi
-scartati. I limiti operativi di coda e retry saranno configurati in P05.
+scartati. P05 definisce il comportamento di coda e retry e i parametri iniziali;
+il dimensionamento effettivo del buffer resta da verificare nello scheletro.
 
 ## 7. Voto e certificato: contesto separato
 
@@ -378,17 +381,18 @@ non sono dimostrati dai soli vettori crittografici.
 
 ## 11. Revisione e punti da completare
 
-Prima di approvare: accordo di entrambi su profilo JSON e limiti, uso delle chiavi
+Le scelte di riferimento comprendono profilo JSON e limiti, uso delle chiavi
 organizzative anche per gli eventi, sessione singola senza reset, regole sui
-conflitti e attivazione delle chiavi. Verificare coerenza con P02/P03 definitivi.
+conflitti e attivazione delle chiavi. Mantenere coerenza con P02/P03 nelle revisioni.
 
 Prima del codice del protocollo: definire formato canonico del blocco e hash;
-prima della demo hardware: scegliere profilo misura, conferma di avvio, libreria
-Ed25519 compatibile e persistenza sul dispositivo. Verificare anche che le librerie
+prima della demo hardware: verificare profilo misura e comando di avvio pianificati
+in P06, libreria Ed25519 candidata e persistenza sul dispositivo. Verificare anche che le librerie
 scelte abbiano criteri compatibili di accettazione delle chiavi e firme Ed25519
 malformate; usare vettori negativi comuni, senza implementare verificatori propri.
 
-**Approvazione Orazio:** da confermare. **Approvazione Giovanni:** in attesa.
+**Tracciamento delle revisioni:** cronologia Git e pull request. Nessuna prova
+hardware è attestata dalla sola integrazione del documento.
 
 ## Riferimenti
 

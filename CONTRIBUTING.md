@@ -1,10 +1,11 @@
 # Collaborazione
 
-Questo flusso iniziale è una proposta da concordare tra i due membri.
-Le assegnazioni personali saranno registrate nelle issue dopo l'accordo.
+Il team ha organizzato il lavoro usando issue, branch e pull request con
+revisione reciproca. Responsabili, decisioni e avanzamento sono tracciati nelle issue.
 
-La [proposta di divisione del lavoro e le prime issue](documentazione/PIANO_COLLABORAZIONE.md)
-definisce il primo traguardo da discutere insieme.
+Il [piano di collaborazione](documentazione/PIANO_COLLABORAZIONE.md) raccoglie
+responsabilità e criteri delle prime attività; l'[indice delle specifiche](documentazione/specifiche/README.md)
+riporta i riferimenti correnti e i punti ancora aperti.
 
 ## Attività e integrazione
 
