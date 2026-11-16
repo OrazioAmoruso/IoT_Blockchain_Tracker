@@ -1,11 +1,17 @@
 # Divisione del lavoro e prime issue
 
-Proposta da discutere con Giovanni prima di considerare definitive le assegnazioni.
-Le disponibilità settimanali e la scadenza finale devono ancora essere confermate.
+Il team ha organizzato il lavoro e integrato le specifiche P02–P06 in `main`.
+Le responsabilità sotto costituiscono il riferimento per la collaborazione.
+Le disponibilità settimanali e la scadenza finale del prototipo devono ancora
+essere riportate esplicitamente: non coincidono automaticamente con le consegne intermedie.
+
+**Prossima consegna:** PDF di progettazione architettonica, **22 novembre 2026
+ore 23:59**, nell'attività del macro-tema del gruppo. Solo il portavoce carica
+e preme Invia/Consegna; il portavoce va confermato tra i due membri.
 
 ## Responsabilità
 
-| Ambito | Referente proposto | Revisore |
+| Ambito | Referente | Revisore |
 | --- | --- | --- |
 | Architettura, core blockchain e protocollo | Orazio | Giovanni |
 | Persistenza dei nodi e rotazione delle chiavi | Orazio | Giovanni |
@@ -32,12 +38,17 @@ espone lo stato necessario a gateway e dashboard attraverso API concordate.
 - Nessuna issue chiusa solo perché esiste codice: verifiche e documentazione
   pertinenti devono essere disponibili.
 
-## Primo traguardo
+## Stato dei traguardi
 
-Concordare responsabilità e specifiche minime per iniziare il prototipo.
-Le prime sei issue producono documenti e accordi, senza codice applicativo.
-La verifica pratica della firma sull'hardware deve iniziare subito dopo questa
-breve preparazione, insieme al primo incremento software.
+Le specifiche iniziali sono raccolte nell'[indice corrente](specifiche/README.md).
+P02–P06 sono integrate come base documentale; il codice applicativo e le prove
+hardware non sono stati eseguiti. I criteri sotto descrivono le attività originarie:
+le caselle non sono una copia sincronizzata dello stato delle issue GitHub.
+L'integrazione di un documento non certifica ogni criterio sperimentale.
+
+Ora si consolida la progettazione architettonica per il 22 novembre: Gantt,
+dominio e sfide, attributi di qualità, scelte motivate, modelli e diagrammi.
+La prova hardware resta un'attività da aprire ed eseguire presto, distinta dal piano P06.
 
 
 ## P01 — Concordare responsabilità e disponibilità del team
@@ -64,7 +75,7 @@ breve preparazione, insieme al primo incremento software.
 - [ ] Definiti stati e transizioni ammesse, distinguendo letture e anomalie.
 - [ ] Inclusi esempi validi e invalidi e funzionalità escluse dal primo incremento.
 
-**Risultato:** `documentazione/specifiche/caso_uso.md`, approvato da entrambi.
+**Risultato disponibile:** [caso_uso.md](specifiche/caso_uso.md), integrato in `main`.
 
 ## P03 — Scegliere stack e organizzazione dei componenti
 
@@ -79,7 +90,7 @@ breve preparazione, insieme al primo incremento software.
 - [ ] Concordati struttura delle directory e requisiti di esecuzione locale.
 - [ ] Motivata la scelta senza aggiungere broker o un protocollo BFT completo.
 
-**Risultato:** `documentazione/specifiche/stack_architettura.md`.
+**Risultato disponibile:** [stack_architettura.md](specifiche/stack_architettura.md), integrato in `main`.
 Questa issue non comprende la creazione dello scheletro applicativo.
 
 ## P04 — Specificare eventi firmati, sequenze e sessioni
@@ -95,8 +106,10 @@ Questa issue non comprende la creazione dello scheletro applicativo.
 - [ ] Specificato come conservare eventi fuori ordine senza saltare predecessori.
 - [ ] Preparati esempi di messaggi e casi attesi per alterazione, replay e lacune.
 
-**Risultato:** `documentazione/specifiche/eventi_firme.md`.
-Gli esempi sono specifiche; la verifica crittografica eseguibile segue nel primo incremento.
+**Risultato disponibile:** [eventi_firme.md](specifiche/eventi_firme.md) e
+[vettori_p04.json](specifiche/vettori_p04.json), integrati in `main`.
+I vettori hanno ricevuto controlli documentali; test dell'implementazione e
+interoperabilità con il dispositivo restano da eseguire.
 
 ## P05 — Definire contratti HTTP e stati visibili ai client
 
@@ -111,7 +124,8 @@ Gli esempi sono specifiche; la verifica crittografica eseguibile segue nel primo
 - [ ] Definiti requisiti minimi di autorizzazione degli endpoint e limiti degli input.
 - [ ] Inclusi esempi sufficienti a progettare gateway e dashboard senza un backend attivo.
 
-**Risultato:** `documentazione/specifiche/api.md` oppure specifica OpenAPI concordata.
+**Risultato disponibile:** [api.md](specifiche/api.md), integrato in `main`.
+OpenAPI resta un'eventuale attività successiva, non un artefatto già prodotto.
 
 ## P06 — Preparare la verifica di fattibilità hardware
 
@@ -126,13 +140,16 @@ allineamento con P03 e P04 prima delle prove di firma.
 - [ ] Definite misure da raccogliere: memoria occupata, tempo di firma e verifica esterna.
 - [ ] Definito come decidere se mantenere UNO R3 o valutare una scheda alternativa.
 
-**Risultato:** `documentazione/specifiche/piano_hardware.md`.
+**Risultato disponibile:** [piano_hardware.md](specifiche/piano_hardware.md), integrato in `main`,
+con UNO R3 e HC-SR04 disponibili e collegamento proposto.
 Non dichiarare la fattibilità prima della prova. Aprire subito dopo una issue
 dedicata all'esperimento con firmware minimo e misure riproducibili.
 
-## Incremento successivo, da pianificare dopo le specifiche
+## Incremento software successivo alla preparazione architetturale
 
-Primo evento simulato firmato e verificato, insieme alla prova hardware.
+Completare prima il contratto canonico dei blocchi per lo sviluppo tra nodi.
+Il primo incremento locale riguarda un evento simulato firmato e verificato,
+con prova hardware pianificata in parallelo.
 Seguono core locale, voto persistente, quattro nodi e certificati, integrazione
 gateway/dashboard e rotazione delle chiavi. Creare le issue implementative
 quando le rispettive interfacce sono sufficientemente definite.

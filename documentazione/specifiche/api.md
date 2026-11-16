@@ -2,14 +2,14 @@
 
 **Referente:** Giovanni. **Revisore:** Orazio.
 **Dipendenze:** P02 e P04; stack coerente con P03 corretto.
-**Stato:** proposta revisionata il 16 novembre 2026, da approvare tramite PR.
+**Stato:** specifica HTTP integrata in `main`; endpoint e verifiche applicative non ancora implementati.
 
 ## 0. Ambito e dipendenze
 
 Questo documento corregge la bozza iniziale di Giovanni mantenendone gli ambiti:
 invio/stato degli eventi, consultazione, consenso, recupero, errori e retry.
 I contratti firmati seguono [P04](eventi_firme.md); gli eventi e le transizioni
-seguono [P02](caso_uso.md). Non si presume che le relative PR siano già approvate.
+seguono [P02](caso_uso.md), entrambi integrati come riferimento documentale.
 
 La dashboard è React/Vite/TypeScript, senza route Next.js. Il gateway espone
 un piccolo server HTTP per la sola diagnostica del buffer: questo giustifica
@@ -76,8 +76,8 @@ inoltrato. Per lo sviluppo Vite può inoltrare verso lo stesso proxy configurato
 Vite non viene usato come server di produzione. Nessuna route Next.js.
 
 Le letture browser sono same-origin, quindi non serve esporre CORS permissivo
-sui nodi. Il proxy è un componente di deployment aggiuntivo da documentare in
-P03 e nel diagramma, non una nuova autorità applicativa. Implementazione concreta
+sui nodi. Il proxy è un componente di deployment descritto in
+P03 e da riportare nel diagramma di consegna, non una nuova autorità applicativa. Implementazione concreta
 da selezionare con Compose. La demo resta accessibile solo localmente, con porte
 pubblicate su loopback: il proxy fornisce accesso di lettura ai visitatori locali,
 non implementa autenticazione delle persone. Esporre il sistema ad altri utenti
@@ -555,14 +555,14 @@ Questa sezione descrive verifiche pianificate, non esecuzioni già effettuate.
 | Autorizzazione e limiti | 1 e 7 |
 | Esempi per gateway e dashboard | 2, 3 e 9 |
 
-Prima di approvare: concordare proxy locale e diagnostica gateway, snapshot/journal,
-limiti operativi e quarantena; allineare le versioni definitive P02/P04. Prima
+Proxy locale, diagnostica gateway, snapshot/journal, limiti operativi e quarantena
+sono scelte di riferimento da verificare nello scheletro, coerenti con P02/P04. Prima
 del codice tra nodi: completare il formato canonico BLOCK e il relativo hash,
 la struttura delle transazioni nel blocco e l'autenticazione della proposta.
 Questa lacuna non viene risolta con schemi provvisori incompatibili con P04.
 
-Il reverse proxy va riportato nel diagramma e in P03, con la motivazione di
+Il reverse proxy è riportato in P03 e va rappresentato nel diagramma di consegna, per
 custodire credenziali lato server senza introdurre Next.js. I contratti HTTP
 possono poi essere tradotti in OpenAPI in un'attività dedicata.
 
-**Revisione finale Giovanni/Orazio:** in attesa. Nessun endpoint implementato.
+**Tracciamento delle revisioni:** cronologia Git e pull request. Nessun endpoint implementato.

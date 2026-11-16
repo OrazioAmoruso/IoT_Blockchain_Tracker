@@ -2,7 +2,7 @@
 
 **Referente:** Orazio Amoruso. **Revisore:** Giovanni Natilla.
 **Dipendenze:** P01; allineamento a P03/P04 prima delle prove di firma.
-**Stato:** piano da revisionare; nessuna prova hardware eseguita.
+**Stato:** piano di riferimento integrato in `main`; nessuna prova hardware eseguita.
 
 L'obiettivo di P06 è preparare un esperimento riproducibile e i criteri di
 decisione. La fattibilità della firma e della persistenza sul dispositivo sarà
@@ -261,4 +261,6 @@ dei componenti; non richiede di dichiarare riuscito l'esperimento.
 Le fonti descrivono hardware e libreria; non attestano prestazioni del nostro
 firmware, completezza del kit posseduto o fattibilità dell'intero contratto P04.
 
-**Approvazione Orazio/Giovanni:** in attesa della revisione.
+**Tracciamento delle revisioni:** cronologia Git e pull request. L'integrazione
+del piano non attesta riuscita delle prove, identificazione completa dei componenti
+o creazione della successiva issue sperimentale.

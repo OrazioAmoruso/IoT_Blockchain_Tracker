@@ -1,7 +1,11 @@
 # Demo minima — bozza per il confronto del team
 
-Documento preparatorio per la issue sul caso d'uso. Gli eventi e gli stati
-seguenti sono proposte, non requisiti già concordati o funzionalità implementate.
+**Stato: bozza storica preparatoria, superata dalle specifiche P02–P06.**
+Per le regole correnti consultare [caso_uso.md](specifiche/caso_uso.md),
+[eventi_firme.md](specifiche/eventi_firme.md), [api.md](specifiche/api.md)
+e [piano_hardware.md](specifiche/piano_hardware.md). Le domande e i riferimenti
+al futuro sotto conservano il contesto iniziale; non costituiscono un secondo
+elenco di decisioni ancora da prendere. Nessuna funzionalità è dichiarata implementata.
 
 ## Storia da mostrare
 

@@ -2,11 +2,11 @@
 
 **Issue:** P03 — Scegliere stack e organizzazione dei componenti. **Referente:** Giovanni. **Revisore:** Orazio. **Dipendenza:** P01.
 
-**Stato:** proposta da approvare tramite pull request.
+**Stato:** stack di riferimento integrato in `main`; versioni esatte e compatibilità da verificare nello scheletro.
 
 **Riferimenti di versione:** i numeri della bozza di Giovanni del 12 novembre 2026 sono candidati, non una combinazione verificata. Questa revisione del 16 novembre non dispone del riscontro originale dei comandi npm: non riconferma le patch come release correnti. La sezione 10 indica fonti e procedura per verificarle prima dello scheletro.
 
-Questo documento propone lo stack e i confini architetturali per il prototipo. Non crea lo scheletro applicativo e non definisce formati di eventi, API o serializzazione canonica: questi contratti sono rimandati a P04 e P05.
+Questo documento definisce lo stack e i confini architetturali del prototipo. Non crea lo scheletro: [P04](eventi_firme.md) specifica i messaggi firmati e [P05](api.md) i contratti HTTP. Il formato completo dei blocchi resta da completare come dichiarato in entrambi i documenti.
 
 ## 1. Punto di partenza
 
@@ -16,11 +16,11 @@ Il README e il piano di collaborazione fissano il seguente perimetro:
 - L'Ente Ispettore è il proponente fisso. Un blocco è finalizzato con almeno tre firme di identità distinte su quattro; il progetto non implementa un protocollo BFT completo.
 - Il gateway conserva gli eventi in un buffer persistente e li invia via HTTP a tutti e quattro i nodi. I reinvii devono essere idempotenti.
 - La dashboard consulta i nodi tramite polling. Next.js era la scelta iniziale; con l’accordo del team sulle osservazioni di revisione, P03 lo sostituisce con React, Vite e TypeScript. Non sono necessari rendering sul server o API applicative nella dashboard. Docker Compose serve alla dimostrazione integrata.
-- La fattibilità della firma sul microcontrollore è ancora da verificare con P06. L'architettura non presume né la scheda né l'esito della prova.
+- L'hardware di riferimento è il kit ELEGOO UNO R3 e il sensore HC-SR04 disponibili. P06 pianifica la prova: firma, memoria e persistenza non sono ancora verificate e potrebbero richiedere una scheda alternativa.
 - Il salvataggio di blocco, certificato e stato applicativo deve essere atomico. Il voto deve essere registrato durevolmente prima di essere rilasciato.
 - Il sistema separa il dominio, la persistenza, il trasporto, l'acquisizione e la presentazione. Sono previsti Adapter per l'acquisizione, Strategy per il rilevamento delle anomalie e Repository per la persistenza.
 
-I vincoli del protocollo restano quelli approvati. La sostituzione di Next.js e le precisazioni tecniche sono concordate sulle osservazioni di revisione; il documento resta da integrare tramite pull request. Le patch e la compatibilità delle dipendenze non sono ancora approvate come ambiente eseguibile.
+I vincoli del protocollo restano quelli della proposta approvata dai tutor. Le scelte del team sono integrate come riferimento documentale; patch e compatibilità restano da verificare come ambiente eseguibile. L'integrazione Git non attesta ulteriore approvazione dei tutor delle singole specifiche.
 
 ## 2. Alternative confrontate
 
@@ -33,7 +33,7 @@ I vincoli del protocollo restano quelli approvati. La sostituzione di Next.js e 
 
 **Competenze del team:** Orazio ha confermato esperienza comune con JavaScript e minore familiarità di Giovanni con Python. Si mantiene TypeScript, prevedendo apprendimento dei tipi e della modalità strict. Non si presume esperienza TypeScript o SQL già verificata: entrambi dovranno saper spiegare contratti e operazioni essenziali.
 
-## 3. Scelte proposte
+## 3. Stack di riferimento e versioni candidate
 
 I numeri seguenti provengono dalla bozza originale e sono candidati da verificare, non release correnti riconfermate né una matrice di compatibilità. Le versioni esatte saranno selezionate dopo il controllo di disponibilità, requisiti Node e peer dependencies. Non si creano ora configurazioni o lockfile.
 
@@ -42,13 +42,14 @@ I numeri seguenti provengono dalla bozza originale e sono candidati da verificar
 | Runtime | Node.js LTS | Linea 24.x LTS; candidato originale 24.22.3 da verificare | Distinguere linea ammessa e patch riproducibile: selezionare la patch esatta e fissarla in `.nvmrc` e immagine Docker; `engines` dichiara il range supportato, da verificare anche in CI. Provare SQLite sulle piattaforme del team. |
 | Linguaggio | TypeScript strict | 5.9.3 candidato originale | La versione precedente non garantisce maggiore compatibilità. Confrontarla con la linea corrente e con i requisiti di Vite, Vitest e degli altri strumenti, motivando la scelta prima del lockfile. |
 | Gestione pacchetti | npm workspaces | Candidato originale npm 12.2.2 da verificare | Verificare requisiti Node, fissare la versione npm e documentare come attivarla. Versionare `package-lock.json`, che non fissa runtime o CLI npm. Nessun orchestratore aggiuntivo. |
-| Server HTTP dei nodi | Fastify | 5.12.8 candidato originale | Endpoint dei nodi definiti in P05. Il gateway usa un client HTTP per gli invii; Fastify nel gateway solo se P05 giustifica endpoint in ingresso, per esempio diagnostica o controllo. Un client HTTP non richiede un server. |
+| Server HTTP | Fastify per nodi e diagnostica gateway | 5.12.8 candidato originale | P05 definisce endpoint dei nodi e GET /v1/gateway/status, motivazione del piccolo server gateway. Gli invii del gateway usano un client HTTP. |
 | Validazione a runtime | Zod | 4.6.7 | Da usare ai confini di ingresso dopo che P04/P05 avranno fissato i contratti. La libreria non decide qui la forma degli eventi o delle API. |
 | Persistenza locale | SQLite tramite `better-sqlite3` | 13.1.1 | Ogni nodo usa un file distinto. Le transazioni devono comprendere insieme blocco finalizzato, certificato e stato risultante; il voto va persistito prima di restituire la firma. Verificare l'installazione del modulo nativo nei tre ambienti previsti. |
 | Primitive crittografiche | `@noble/curves` e `@noble/hashes` | 2.4.0 per entrambe | Ed25519 puro per le firme e SHA-256 per hash e identificativi sono la scelta proposta, non una decisione definitiva. P04 definisce cosa viene firmato e la codifica; P06 verifica la fattibilità sul dispositivo. Valutare anche `node:crypto` come alternativa senza dipendenze esterne per le operazioni disponibili nel runtime. |
 | Test | Vitest | 5.1.0 | Suite unitaria e d'integrazione; i vettori crittografici condivisi con il firmware dipendono dalla specifica P04. Non si dichiara alcun test già eseguito. |
 | Esecuzione TypeScript in sviluppo | `tsx` | 4.23.15 | Avvio dei sorgenti durante lo sviluppo; comandi effettivi saranno introdotti con lo scheletro. |
-| Dashboard | React, Vite e TypeScript | React 19.3.1 candidato originale; Vite e plugin React da selezionare insieme | Applicazione client in polling, senza SSR o API server proprie. Vite gestisce sviluppo e build; gli asset statici della demo richiedono una modalità di servizio esplicita. Verificare requisiti Node e peer dependencies. |
+| Dashboard | React, Vite e TypeScript | React 19.3.1 candidato originale; Vite e plugin React da selezionare insieme | Applicazione client in polling, senza SSR o API server proprie. Il proxy serve gli asset statici e inoltra le letture; Vite gestisce sviluppo e build. Verificare requisiti Node e peer dependencies. |
+| Proxy di lettura | Reverse proxy locale secondo P05 | Implementazione/immagine da selezionare con Compose | Token reader lato server; sole GET a percorsi/destinazioni configurati, nessuna scrittura o destinazione arbitraria. Accesso demo limitato a loopback. |
 | Collegamento seriale | `serialport` candidato | 13.0.0 | Decisione rinviata dopo P06. Il gateway dipenderà da un'interfaccia di acquisizione, non direttamente da questo pacchetto. |
 | Demo integrata | Docker Compose v2 | Versione disponibile al momento della demo | Uso limitato all'avvio dimostrativo dell'insieme dei servizi. L'immagine Node e il modulo SQLite nativo andranno verificati quando si crea la configurazione. |
 | Firmware | C/C++ e ambiente Arduino, se confermati da P06 | Da definire in P06 | Rimane separato dal monorepo TypeScript a livello di runtime; l'interoperabilità dipenderà da contratti e vettori di prova concordati. |
@@ -57,7 +58,7 @@ La versione di TypeScript, l'algoritmo Ed25519 e l'uso futuro di `serialport` so
 
 ## 4. Confini tra i componenti
 
-Schema logico proposto (le API e i messaggi di rete saranno specificati in P05):
+Schema logico di riferimento (API e vincoli del proxy definiti in P05):
 
 ```text
 Dispositivo ──► Adapter di acquisizione ──► Gateway
@@ -68,7 +69,9 @@ Dispositivo ──► Adapter di acquisizione ──► Gateway
                                               └── buffer persistente e reinvii HTTP ──► Nodo 4
 
 Nodi validatori ◄──────────── HTTP tra nodi per proposta, voto e certificato ────────────►
-Dashboard ── polling HTTP in sola lettura ──► nodi
+Browser React ── GET same-origin ──► Proxy di lettura ── GET con token reader ──► nodi
+                                   │                    └───────────────────► diagnostica gateway
+                                   └── asset statici React
 
 Ogni nodo: trasporto ──► applicazione/composizione ──► dominio
            persistenza ◄─────────────────────────────┘ (porte Repository del dominio)
@@ -84,6 +87,7 @@ Ogni nodo: trasporto ──► applicazione/composizione ──► dominio
 | Acquisizione e gateway (`packages/gateway`) | Adapter `DeviceSource` per simulatore e futura sorgente hardware; buffer persistente; invio a tutti i nodi e reinvii idempotenti | Alterare o filtrare il contenuto firmato in base alla gravità; applicare le regole di validazione dei nodi |
 | Simulatore (`packages/simulator`) | Produrre input di prova attraverso lo stesso contratto d'ingresso previsto per la sorgente dispositivo, quando P04 lo avrà definito | Introdurre una seconda interpretazione dei messaggi o dipendere dal codice interno del nodo |
 | Dashboard (`packages/dashboard`) | Mostrare stati pubblicati dai nodi, eventi osservati come pendenti o finalizzati e segnalazioni di ritardo configurate | Scrivere nel registro o determinare validità, finalità o inclusione degli eventi |
+| Proxy di lettura (configurazione deployment) | Servire gli asset statici e inoltrare le sole GET consentite, aggiungendo il token reader lato server | Esporre credenziali al browser, firmare eventi, inoltrare scritture o scegliere destinazioni arbitrarie |
 | Shared (`packages/shared`) | Ospitare solo tipi e interfacce pubbliche effettivamente concordati in P04/P05, se la condivisione si dimostrerà utile | Anticipare schemi, campi, codifiche canoniche, API o funzioni crittografiche prima delle rispettive specifiche |
 
 **Regole di dipendenza:**
@@ -93,6 +97,7 @@ Ogni nodo: trasporto ──► applicazione/composizione ──► dominio
 3. Il bootstrap in `packages/node/src/app` compone gli adattatori; i casi d’uso nello stesso strato orchestrano il protocollo. Il dominio definisce porte per crittografia e persistenza: non importa `node:crypto` o noble. Gli adattatori di `packages/node/src/crypto` implementano firma, verifica e hash con librerie consolidate; non inventano primitive o serializzazioni. L’applicazione coordina tali operazioni con persistenza e rete, lasciando le regole di validità nel dominio.
 4. Gateway, simulatore e dashboard usano solo gli elementi pubblici di `shared` eventualmente approvati e i contratti HTTP definiti in P05; non importano moduli interni del nodo. Questa regola non anticipa il contenuto di `shared` né i contratti.
 5. Le Strategy di rilevamento delle anomalie sono sostituibili e restano separate dalle regole deterministiche di validità e finalizzazione del dominio.
+6. Il proxy è un adattatore di deployment senza autorità sugli eventi. Il gateway verifica le prove di finalizzazione mediante contratti pubblici e librerie condivisibili, senza importare moduli interni del nodo.
 
 ## 5. Struttura delle directory proposta
 
@@ -105,6 +110,7 @@ IoT_Blockchain_Tracker/
 ├── tsconfig.base.json
 ├── .nvmrc                       # patch esatta Node 24 da selezionare
 ├── docker-compose.yml           # solo demo integrata
+├── deploy/                      # configurazione proxy read-only da creare con Compose
 ├── packages/
 │   ├── shared/                  # solo contratti approvati in P04/P05
 │   ├── node/
@@ -127,7 +133,7 @@ Nel gateway e nel simulatore potranno essere introdotte sottocartelle quando eme
 - Dimostrazione completa: Docker con Compose v2; non è prerequisito per il lavoro locale sui singoli componenti.
 - Esecuzione: ogni validatore è un processo logico distinto con il proprio file SQLite. Porte, indirizzi dei nodi e percorsi dei dati dovranno essere configurabili, senza includere database o chiavi nel repository.
 
-Porte proposte: nodi `4001–4004` e dashboard `3000`, configurando esplicitamente il server Vite senza presumere il suo default. La porta gateway `4100` è riservata solo se P05 motiva endpoint in ingresso. Il simulatore resta un processo locale salvo necessità esplicite definite in P05.
+Porte della demo: nodi `4001–4004`, diagnostica gateway `4100`, ingresso proxy/dashboard `3000`. Pubblicare le porte di accesso solo su loopback secondo P05. In sviluppo, configurare Vite su una porta distinta, per esempio `3001`, con `/api` inoltrato al proxy: non presumere il default o avviare due servizi sulla stessa porta. Controllare conflitti sul PC; il simulatore non richiede un server HTTP.
 
 Comandi obiettivo dello scheletro, **non ancora disponibili**: `npm ci`, `npm test`, `npm run dev:node`, `docker compose up`. Non sono comandi eseguibili finché non sarà creato il relativo scheletro.
 
@@ -144,11 +150,11 @@ Queste esclusioni sono scelte di perimetro e semplicità didattica, non affermaz
 ## 8. Rischi e punti aperti
 
 - **Firma sul dispositivo (P06):** la fattibilità sull'UNO R3 e la libreria utilizzabile sono da provare. L'esito può richiedere una scheda diversa o un diverso confine di fiducia; non è dichiarato qui alcun risultato.
-- **Algoritmo e formati firmati (P04/P06):** Ed25519 e SHA-256 sono il default proposto. La scelta dipende dai requisiti della specifica condivisa e dalla verifica hardware. Byte firmati, codifica canonica, ID e vettori di prova restano da definire in P04.
+- **Algoritmo e formati firmati (P04/P06):** P04 specifica Ed25519 puro, SHA-256, byte firmati, codifica, ID e vettori. P06 pianifica la verifica hardware; un eventuale cambio di algoritmo o confine di firma richiede revisione esplicita dei contratti.
 - **Modulo SQLite nativo:** l'installazione di `better-sqlite3` può dipendere da Node, sistema operativo e toolchain. Verificare il build su Windows/macOS e nell'immagine Docker prima di adottarlo per lo scheletro; mantenere la decisione rivalutabile se l'installazione è impraticabile.
 - **Competenze del team:** confermata esperienza comune JavaScript; approfondire TypeScript e SQL quanto necessario al prototipo. Entrambi devono saper spiegare i componenti essenziali.
-- **API, schemi e dipendenze condivise:** P04 e P05 devono definire i contratti prima di introdurre modelli condivisi o collegamenti di implementazione tra i componenti.
-- **Porte e frontend:** controllare conflitti delle porte e configurazione Compose/Vite. Dashboard e nodi su origini diverse richiedono una politica CORS di sola lettura oppure un proxy esplicito da definire in P05. Nessuna chiave privata o credenziale amministrativa nel bundle frontend.
+- **API, schemi e dipendenze condivise:** implementare i contratti P04/P05 senza varianti. Completare formato canonico dei blocchi e autenticazione delle proposte prima del codice tra nodi.
+- **Porte e frontend:** P05 definisce proxy locale read-only e accesso same-origin; selezionare implementazione/configurazione e controllare conflitti Compose/Vite. Nessuna chiave privata o credenziale amministrativa nel bundle frontend.
 - **Versioni:** i numeri originali restano candidati senza riscontro originale allegato. Verificare disponibilità e compatibilità secondo la sezione 10. Non sono stati eseguiti benchmark o prove di installazione/build.
 
 ## 9. Corrispondenza con i criteri P03
@@ -188,4 +194,4 @@ npm view serialport@13.0.0 version engines --json
 
 Se una versione non esiste o ha requisiti incompatibili, correggere il candidato e ripetere il controllo. Per Vite e plugin i comandi senza versione mostrano solo il riferimento corrente al momento dell’esecuzione: registrare i numeri e ripetere con `pacchetto@versione` prima di fissarli. Conservare i risultati, per esempio in `documentazione/specifiche/verifica_versioni.txt`, solo dopo l’esecuzione effettiva. Non sono risultati già ottenuti da questa revisione.
 
-La disponibilità nel registry non dimostra compatibilità: seguono installazione pulita, typecheck, build frontend e prova SQLite sulle piattaforme del team e in Docker. Solo dopo si fissano runtime/npm, manifest e lockfile. Gli eventuali riferimenti storici a Next.js nello stato dell’arte descrivono la proposta precedente; README e documento architetturale corrente vanno allineati quando P03 viene integrato.
+La disponibilità nel registry non dimostra compatibilità: seguono installazione pulita, typecheck, build frontend e prova SQLite sulle piattaforme del team e in Docker. Solo dopo si fissano runtime/npm, manifest e lockfile. I riferimenti a Next.js nello stato dell'arte descrivono la proposta precedente; per la consegna corrente usare React/Vite e proxy secondo queste specifiche.

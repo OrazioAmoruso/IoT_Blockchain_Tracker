@@ -1,11 +1,11 @@
 # P02 — Caso dimostrativo, eventi e stati della spedizione
 
 **Referente:** Orazio Amoruso. **Revisore:** Giovanni Natilla.
-**Stato:** proposta di specifica da revisionare e approvare da entrambi.
+**Stato:** specifica di riferimento integrata in `main`; comportamento da implementare e verificare.
 
 Questo documento sviluppa la [bozza della demo](../BOZZA_DEMO.md) e delimita
 il comportamento applicativo. L'architettura approvata dai tutor resta il
-riferimento; le regole applicative introdotte qui sono scelte proposte per P02.
+riferimento; le regole applicative introdotte qui costituiscono il riferimento P02.
 Non sono descritti componenti già implementati o test già eseguiti.
 
 ## 1. Obiettivo e confini
@@ -47,10 +47,10 @@ di autenticazione delle persone.
 Ogni evento vincola almeno versione dello schema, rete, ID dell'evento,
 ID della spedizione, identità dell'autore, tipo, timestamp e payload alla firma.
 Per le letture sono obbligatori anche dispositivo, sessione e progressivo.
-Nomi dei campi, codifiche, costruzione dell'ID e byte firmati saranno fissati in
-P04: questa sezione definisce il significato applicativo dei dati.
+Nomi dei campi, codifiche, costruzione dell'ID e byte firmati sono definiti in
+[P04](eventi_firme.md): questa sezione ne descrive il significato applicativo.
 
-| Tipo proposto | Autore autorizzato | Payload applicativo minimo |
+| Tipo | Autore autorizzato | Payload applicativo minimo |
 | --- | --- | --- |
 | `SHIPMENT_CREATED` | Produttore configurato | ID contenitore, produttore, trasportatore, magazzino, dispositivo e sessione associati |
 | `SHIPMENT_COLLECTED` | Trasportatore assegnato nella creazione | Riferimento alla spedizione; nessun cambio dei soggetti assegnati |
@@ -60,8 +60,9 @@ P04: questa sezione definisce il significato applicativo dei dati.
 Gli identificativi devono essere presenti e validi; una spedizione già creata
 non può essere ricreata o riassegnata attraverso una seconda creazione.
 Il tipo della misura, l'unità e la regola che la interpreta come possibile
-apertura dipendono dal sensore selezionato in P06. Non si assume che il kit
-disponga già di un sensore digitale che restituisca direttamente “aperto/chiuso”.
+apertura sono descritti nel [piano P06](piano_hardware.md): HC-SR04 con profilo
+`hc_echo_us`, durata grezza dell'eco e 0 per timeout. Non è una misura diretta
+“aperto/chiuso”; montaggio e interpretazione devono essere verificati.
 
 La firma sulla sorgente è l'obiettivo. Se la prova hardware imponesse la firma
 sul gateway, sarà necessaria una revisione esplicita del confine di fiducia:
@@ -97,10 +98,11 @@ l'ammissibilità di una transizione. La storia applicativa segue l'ordine finali
 
 ## 5. Sessione, letture tardive e chiusura
 
-Per delimitare la demo si propone una sola sessione autorizzata, associata alla
+Per delimitare la demo è prevista una sola sessione autorizzata, associata alla
 spedizione durante la creazione, con progressivi a partire da 1. Le letture
-iniziano dopo la presa in carico finalizzata. Le regole esatte di autorizzazione
-della sessione e di persistenza del contatore devono essere completate in P04.
+iniziano dopo la presa in carico finalizzata. Le regole di autorizzazione
+della sessione e persistenza del contatore sono specificate in P04 e pianificate
+per la verifica sul dispositivo in P06.
 Un riavvio non autorizza a ripartire da 1 o ad aprire una sessione arbitraria.
 
 Alla fine dell'acquisizione, il magazzino prepara la ricezione indicando il
@@ -134,7 +136,8 @@ Questi tre concetti devono essere mostrati separatamente:
   può cambiare senza invalidare le letture storiche.
 - **Elaborazione dell'evento:** ricevuto e conservato localmente, pendente,
   in attesa di un predecessore, finalizzato oppure rifiutato con motivazione.
-  I nomi definitivi degli stati API saranno concordati in P05.
+  P05 distingue `RECEIVED`, `WAITING_PREDECESSOR`, `WAITING_DEPENDENCY`,
+  `FINALIZED` e `REJECTED`; questi stati sono locali al nodo.
 
 Una lettura futura rispetto al progressivo atteso può essere conservata in
 attesa. Una firma alterata non diventa invece valida aspettando un predecessore.
@@ -211,17 +214,17 @@ di fattibilità della firma.
 
 ## 10. Revisione e dipendenze
 
-Prima di approvare P02, Orazio e Giovanni devono concordare esplicitamente:
+Le scelte di riferimento da mantenere coerenti nelle revisioni sono:
 
-- i quattro eventi, le tre fasi logistiche e le autorizzazioni proposte;
+- i quattro eventi, le tre fasi logistiche e le autorizzazioni;
 - il monitoraggio limitato al trasporto e la chiusura con progressivo finale N;
 - il limite della dichiarazione del magazzino sulle letture finali non osservate;
 - il trattamento delle dipendenze mancanti e delle richieste tardive;
 - il perimetro del primo incremento e le esclusioni.
 
-P04 completa lo schema firmato e le regole di sessione; P05 definisce gli stati
-e i contratti HTTP; P06 identifica sensore e fattibilità hardware. L'eventuale
+P04 definisce schema firmato e regole di sessione; P05 definisce gli stati
+e i contratti HTTP; P06 identifica il sensore e pianifica la verifica hardware. L'eventuale
 modifica di queste scelte deve mantenere coerenti gli esempi e il percorso demo.
 
-**Approvazione di Orazio:** da confermare dopo lettura.
-**Revisione e approvazione di Giovanni:** in attesa.
+**Tracciamento delle revisioni:** cronologia Git e pull request; l'integrazione
+documentale non equivale a prova dell'implementazione o approvazione specifica dei tutor.
