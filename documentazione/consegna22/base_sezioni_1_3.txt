@@ -1,0 +1,119 @@
+1. PROJECT MANAGEMENT, APPLICATION DOMAIN AND MAIN CHALLENGES
+
+1.1 Project management and schedule
+
+IoT-Blockchain Tracker is developed by Orazio Amoruso and Giovanni Natilla through incremental development. A shared private GitHub repository supports task tracking through issues, dedicated branches and pull requests with reciprocal review.
+
+Orazio leads the blockchain core, validation protocol, persistence, validator key rotation and hardware integration. Giovanni leads the gateway, event simulator, dashboard and monitoring. Architectural decisions, integration testing, documentation and the final demonstration are shared responsibilities.
+
+Figure 1 summarises the November-December 2026 schedule. Literature review and technical specifications precede the architectural submission, due on 22 November 2026 at 23:59. Prototype delivery is expected in mid-December; the exact deadline remains unconfirmed. Implementation dates are therefore provisional.
+
+[Insert the Gantt chart here.]
+
+Figure 1. Project schedule, November-December 2026. Light green: completed activities; dark green: planned activities. The diamond marks the architectural submission milestone. Final delivery date to be confirmed.
+
+The local core precedes four-node validation and replication; key rotation depends on finalization and configuration history. The gateway and dashboard can progress in parallel against agreed event/API contracts and mock responses. Hardware feasibility is investigated early because it may require a different board. Integration tests and report preparation overlap the later development stages, with a contingency period before delivery. The complete canonical block format and proposal authentication remain prerequisites for implementing the inter-node protocol.
+
+1.2 Application domain
+
+The application addresses shipment traceability between organisations that need an independently verifiable shared history. Its minimum scenario covers one shipment, one container, one device and one authorised acquisition session, from producer registration to warehouse receipt.
+
+Four organisations act as validators: Producer, Carrier, Destination Warehouse and Inspection Authority. Each maintains a separate SQLite database. The Inspection Authority is the fixed proposer; finalization requires at least three valid signatures from distinct validator identities.
+
+Four event types describe the scenario: SHIPMENT_CREATED registers the shipment and its associations; SHIPMENT_COLLECTED records collection; SENSOR_READING adds a numbered measurement; SHIPMENT_RECEIVED records receipt after the declared measurement sequence is complete. The logistical states are CREATED, IN_TRANSIT and RECEIVED (CREATA, IN_TRASPORTO and RICEVUTA in the specifications). Only finalized events change these states.
+
+An HC-SR04 ultrasonic sensor connected to the available ELEGOO UNO R3 measures echo duration towards the lid. Changes may indicate an opening, while a timeout represents an unavailable measurement, not proof of opening. Device-side signing, mounting and measurement interpretation require experimental validation. The gateway persistently buffers events and forwards them to all four nodes. The dashboard displays shipment history, pending events and node status. Anomalies remain separate from logistical state and ledger finalization.
+
+1.3 Main challenges
+
+- Shared validation and availability: persistent single-vote decisions and independent checks must prevent conflicting finalization under the assumption of at most one compromised validator identity. The fixed proposer can nevertheless halt progress or omit events; the prototype is not a complete Byzantine consensus protocol.
+
+- Authenticity and hardware feasibility: signatures attribute messages to registered keys but do not prove physical truth. The device must produce exactly the signed bytes expected by the validators while accommodating acquisition, cryptography and recovery state within limited memory.
+
+- Ordering and recovery: duplicate, delayed and out-of-order events require idempotent handling, contiguous sequence numbers and recoverable sessions. Missing readings must not be silently skipped, including after restart.
+
+- Persistence and key lifecycle: votes must survive crashes; finalized blocks, certificates and application state must be stored atomically. Key rotation must preserve historical verification. Gateway receipt acknowledgements must remain distinct from verified finalization.
+
+- Scope and verification: the two-person team must deliver reproducible evidence within the available time. Docker Compose demonstrates logical separation on one host, not independent administrative security. Hardware feasibility and performance remain unverified until the planned experiments are executed.
+
+2. KEY ARCHITECTURAL QUALITY ATTRIBUTES (NON-FUNCTIONAL REQUIREMENTS)
+
+2.1 Priorities and verification approach
+
+The following 15 quality scenarios translate the invariants and limitations of specifications P02-P06 into verifiable requirements. Integrity, authenticity, consistent finalization and durability take priority over availability and processing speed. Observability, recoverability, device efficiency, interoperability, modifiability and input robustness support these objectives. No scenario has yet been executed; hardware feasibility and performance remain unverified.
+
+Each scenario identifies a stimulus, the expected response and a planned verification. References use the specification identifiers: P02 (application scenario), P03 (stack and architecture), P04 (events and signatures), P05 (API) and P06 (hardware plan). V/I identifiers refer to P02 verification cases; H identifiers refer to P06 experimental phases. The complete canonical block format and proposal authentication must be specified before the corresponding inter-node tests can be implemented.
+
+2.2 Integrity and authenticity
+
+Q-INT-1 — Message integrity. When a signed event is altered, with either its original or a recomputed ID, validators must reject it with an explicit reason and exclude it from pending events. Invalid JSON forms, including duplicate or extra fields, 1.0, -0 and unsupported schema versions, must also be rejected. Permitted changes to property order or whitespace must preserve canonical bytes and the event ID. Verification: parser tests and P04 vectors; P02 I2 and P04 section 10.
+
+Q-INT-2 — Authorisation and signature context. A valid signature must not suffice when the author has the wrong role, the device is not associated with the shipment, or an event signature is reused as a vote. New votes must use the validator key active at the relevant height; historical signatures remain verifiable against their historical configuration. Verification: wrong-role, wrong-device, cross-context and key-rotation cases; P02 I1/I6 and P04 sections 8/10.
+
+Q-INT-3 — Idempotency and replay resistance. Retransmission of the same authenticated event must produce one logical event and at most one application. Different content reusing a finalized sequence number must be rejected. Two pending readings sharing a sequence number must expose a conflict, with at most one candidate included in a proposal. Verification: duplicate, replay and pending-conflict cases; P02 V3/I3/I8 and P04 section 6.
+
+2.3 Consistency of finalization
+
+Q-CON-1 — Durable single voting. If two different block hashes are proposed at the same height, a validator must refuse to vote for the second after voting for the first, including after a timeout, restart or key rotation. A repeated request for the same proposal must return the persisted vote, which must be stored before release. Verification: conflicting proposals and interruption around vote persistence; P04 sections 7/10.
+
+Q-CON-2 — Certificates and atomic updates. A block must not be finalized without valid signatures from at least three distinct authorised validator identities. Duplicate signatures do not increase the count. If a node stops while committing a block, its certificate and application state, recovery must expose either the previous state or the complete new state, never a partial update. Verification: invalid certificates and forced SQLite interruptions; P02 I5 and P04 section 7.
+
+Q-CON-3 — Sequence and closure consistency. For readings arriving as 1, 3, 2, reading 3 must wait and must not be voted into the ledger before reading 2. Shipment receipt declaring a final sequence N must wait for missing readings and must be incompatible with readings already finalized beyond N. Once receipt is finalized, further readings must not extend the stream. Verification: reordered readings and closure boundary cases; P02 V2/V4/I5/I7/I8.
+
+2.4 Availability, recovery and durability
+
+Q-DIS-1 — Availability within the quorum limits. With one non-proposer unavailable, the remaining three validators must be able to finalize valid proposals, assuming they cooperate and can communicate; the returning node must recover missing blocks. With two validators or the fixed proposer unavailable, finalization must stop without automatic proposer replacement. Buffered events must remain retained and monitoring must expose the delay or stall. Verification: node-stop and recovery experiments; P05 section 6.5.
+
+Q-DIS-2 — Gateway recovery. Following a gateway restart, network outage or timeout hiding an already processed response, durably buffered events must remain available for idempotent retries. Payload removal requires verified finalization or completion of the definitive-rejection procedure in P05; a single node's rejection is insufficient. This requirement assumes recoverable local storage. Verification: injected crashes, lost responses and network interruptions; P04 section 6 and P05 section 6.
+
+Q-DIS-3 — Verified node catch-up. A lagging node must independently verify recovered blocks. If a peer supplies an invalid block, recovery from that peer must stop and another configured peer may be tried. Without a verifiable history, the node must remain suspended and preserve its recorded votes. Verification: catch-up against an altered block; P05 section 5.4.
+
+Q-DUR-1 — Durable acknowledgement and device recovery. After acknowledging a new event as durably received, a node must retain it across restart; a generic 2xx response alone does not establish this condition or finalization. Following device interruptions around persistence, transmission and acknowledgement, the device must retransmit the same stored event or suspend acquisition. It must not skip an event, roll back its counter or restart it at 1 within the session. Verification: node restart and at least ten device interruptions at each planned interruption point; P04 section 5 and P06 H6.
+
+2.5 Observability and device constraints
+
+Q-OSS-1 — Observable processing states. Clients must distinguish durable receipt, waiting, finalization and rejection with a reason. A configurable delay threshold, proposed as 30 seconds, must trigger a warning without changing validity rules. Delay and stalled progress are indicators, not proof of censorship. Conflicting finalized block hashes at the same height must raise a critical alarm. Verification: simulated states, delays and conflicting finalized histories; P02 section 6 and P05 sections 2.2/6.6.
+
+Q-EFF-1 — Device resource efficiency. Under the proposed 15-second sampling period, the complete acquisition, signing, persistence and acknowledgement cycle should finish within 12 seconds, leaving at least 20% headroom. The firmware must fit the target's flash and SRAM with measured stack headroom, avoid resets, overflow and truncation, and respect the 2048-byte canonical event limit. Failure requires reconsidering the board or design. Verification: boundary-value inputs and at least 30 integrated events, recording minimum, median and maximum phase timings and memory usage; P04 section 2 and P06 H4/H5/H7.
+
+Q-IOP-1 — Cryptographic interoperability. Device-generated signed messages must reproduce the canonical bytes, IDs and deterministic signatures of the applicable P04 test vectors and pass independent PC verification. Negative vectors must establish consistent rejection of malformed keys, signatures and encodings across the selected implementations. Verification: shared vectors and external verification, including ID recomputation; P04 section 11 and P06 H3.
+
+2.6 Modifiability and input robustness
+
+Q-MOD-1 — Isolated change. Replacing the simulator with the device must affect the acquisition adapter while preserving the agreed event contract. Changing anomaly interpretation must not change ledger validity or invalidate historical readings. Domain tests must run with controlled dependencies, without network, filesystem or system-clock access. Verification: adapter substitution, alternative anomaly strategies and in-memory repositories; P03 section 4.
+
+Q-SEC-1 — Bounded and authorised input. Events exceeding 4096 received bytes or 2048 canonical bytes, JSON beyond depth 6, excessive request rates and unauthorised requests must be rejected with the applicable HTTP status and without changing ledger state. Size, syntax, rate and token checks should precede expensive cryptographic work where possible; authorisation depending on registered identities still requires access to trusted configuration. A transport token never substitutes for message signatures or deterministic validation. Verification: boundary, malformed-input, rate-limit and role tests; P04 section 2 and P05 section 7.
+
+2.7 Limits and outstanding measurements
+
+These requirements do not establish physical truth, complete event inclusion or bounded finalization time. The HC-SR04 measures echo duration; a timeout does not prove opening, and an opening shorter than the sampling interval may be missed. The final sequence N declared by the warehouse does not prove that no undelivered tail exists. A fixed proposer can delay or omit events. Four processes on one host share a failure domain, and the demonstration's plain HTTP transport provides no confidentiality.
+
+Device START control is locally trusted. Loss of the device counter or journal requires manual recovery; version 1 does not rotate device keys. Hardware measurements must additionally cover ten closed/open cycles and distinguish opening from noise and timeout. Finalization and catch-up latency will be measured without a promised upper bound. Installation compatibility with the native SQLite module must be checked on Windows, macOS and Docker. All thresholds are planned acceptance criteria, not measured results.
+
+3. JUSTIFIED SELECTION OF ARCHITECTURAL STYLES AND APPROACHES
+
+The proposed architecture combines a distributed permissioned ledger, a layered internal structure with ports and adapters, and asynchronous event processing over HTTP. These choices address different concerns: authority over the shared history, separation of software responsibilities, and reliable propagation of observations. They describe the intended design; implementation and experimental validation are still pending.
+
+3.1 Distributed permissioned ledger
+
+The four participating organisations run instances of the same validator application, each with its own keys and local database. Each validator independently checks proposed blocks against the agreed rules. The Inspection Authority proposes blocks, while finalization requires signatures from at least three distinct validators. This separates proposal authority from finalization authority and allows the participants to verify the shared history locally.
+
+A central database would simplify coordination but would give its operator sole authority over the authoritative record. Replication with independently checked certificates better serves the project's purpose of demonstrating shared validation across organisations. A public permissionless blockchain would introduce an external network and participation model beyond the bounded four-organisation scenario. The permissioned approach makes validator identities and responsibilities explicit.
+
+The fixed proposer deliberately limits protocol complexity. It also creates a progress dependency: an unavailable or uncooperative proposer can stop advancement or omit events. The design therefore does not claim the availability guarantees of a complete Byzantine consensus protocol. Running all instances on one Docker host demonstrates logical separation while retaining a shared physical failure domain.
+
+3.2 Layered structure with ports and adapters
+
+Within each validator, domain rules are separated from application orchestration, HTTP transport, persistence and cryptographic implementations. The domain defines the interfaces it needs; infrastructure adapters implement them, and the application coordinates validation, durable voting and finalization.
+
+This structure keeps deterministic validity rules independent of web frameworks and database access. It supports testing those rules with controlled inputs and replacing infrastructure without redefining the protocol. A simpler structure mixing HTTP handlers, SQL and validation would reduce initial organisation work but make security-sensitive rules harder to isolate and review. The selected separation adds interfaces and composition work, which must remain proportional to the prototype.
+
+The validator remains one deployable application per organisation. Splitting its internal responsibilities into microservices would introduce additional remote interactions and failure cases around operations that require coordinated persistence, without a demonstrated need for independent deployment or scaling.
+
+3.3 Asynchronous event processing and client-server observation
+
+Signed events pass from the acquisition source through a gateway with a persistent buffer to all validators. HTTP supplies request-response transport, while buffering, retries and duplicate detection support asynchronous processing across interruptions. Receipt acknowledges an intermediate stage; only verified finalization establishes inclusion in the authoritative history. This avoids requiring the device to wait for distributed finalization before continuing acquisition.
+
+Direct HTTP delivery is appropriate for four known destinations and a controlled demonstration workload. A message broker would add operational infrastructure, while ordering, idempotency and finalization would still require application rules. The trade-off is that the gateway must explicitly manage durable retry state.
+
+The dashboard follows a client-server approach through a read-only proxy and polls published node and gateway information. This keeps observation separate from validation authority and is sufficient for the planned demonstration. Polling introduces observation delay and repeated requests; push-based updates can be reconsidered if measured requirements justify the added complexity.

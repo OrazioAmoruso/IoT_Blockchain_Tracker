@@ -9,12 +9,13 @@ IoT e un registro permissioned condiviso da quattro organizzazioni.
 
 ## Stato del progetto
 
-Il progetto è nella fase di organizzazione e specifica: il prototipo non è
+La struttura delle cartelle per lo sviluppo è predisposta; il prototipo non è
 ancora implementato e non sono disponibili risultati sperimentali.
 
 Le specifiche P02–P06 sono integrate in `main` come riferimento documentale.
-Il prossimo traguardo è il PDF di progettazione architettonica da consegnare
-entro il **22 novembre 2026, ore 23:59**. La proposta tecnica è approvata dai
+La relazione architetturale per la scadenza del **22 novembre 2026, ore 23:59**
+è raccolta in [documentazione/consegna22](documentazione/consegna22/);
+la consegna effettiva non è verificata nel repository. La proposta tecnica è approvata dai
 tutor; le verifiche del software e della fattibilità hardware restano da eseguire.
 
 ## Architettura prevista
@@ -41,17 +42,45 @@ organizzazioni amministrativamente indipendenti.
 
 ## Documentazione
 
+- [Indice della documentazione](documentazione/README.md)
+- [Relazione architetturale inglese e italiana](documentazione/consegna22/)
 - [Stato dell'arte e proposta, sorgenti inglesi](documentazione/overleaf/)
 - [Versione italiana di supporto](documentazione/overleaf_ITA/)
 - [Modalità di collaborazione](CONTRIBUTING.md)
 - [Indice delle specifiche correnti e punti aperti](documentazione/specifiche/README.md)
 - [Organizzazione del lavoro](documentazione/PIANO_COLLABORAZIONE.md)
+- [Piano di sviluppo: obiettivo 20 dicembre](documentazione/PIANO_SVILUPPO.md)
 
 Le specifiche definiscono caso d'uso, stack, messaggi firmati, API e piano hardware.
 Restano da completare formato canonico dei blocchi, hash e autenticazione delle
 proposte; versioni esatte e compatibilità delle dipendenze richiedono verifica.
 Le istruzioni di avvio saranno aggiunte con il primo incremento eseguibile.
 
+## Struttura per lo sviluppo
+
+```text
+packages/
+  shared/src/                  Contratti pubblici condivisi P04/P05
+  node/src/
+    domain/                    Regole deterministiche e porte
+    app/                       Casi d'uso, orchestrazione e bootstrap
+    transport/                 Endpoint e client HTTP
+    persistence/               Adattatori SQLite
+    crypto/                    Adattatori crittografici
+  gateway/src/                 Acquisizione, buffer e reinvii
+  simulator/src/               Sorgente simulata
+  dashboard/src/               Interfaccia React/Vite
+firmware/                      Firmware Arduino
+deploy/                        Configurazioni di deployment e proxy
+test/e2e/                      Scenari integrati multi-nodo
+documentazione/                Specifiche, relazioni e materiali
+```
+
+Le cartelle contengono soltanto file `.gitkeep` per conservarle in Git.
+Manifest npm, configurazioni TypeScript, dipendenze e comandi di avvio saranno
+introdotti nel prossimo incremento. In PowerShell usare `npm.cmd` se `npm`
+è bloccato dalla policy degli script, senza modificare la policy di sistema.
+
 I documenti Overleaf dello stato dell'arte conservano la proposta della prima
 consegna: gli eventuali riferimenti a Next.js sono storici. Per le scelte correnti
-fanno riferimento le specifiche; il nuovo PDF architetturale le consoliderà.
+fanno riferimento le specifiche e la relazione architetturale in `consegna22`.

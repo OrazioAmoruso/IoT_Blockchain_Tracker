@@ -1,0 +1,30 @@
+﻿DOCUMENTI PER LA CONSEGNA ARCHITETTURALE DEL 22 NOVEMBRE
+
+relazione_en.pdf: versione inglese completa, 12 pagine.
+relazione_it.pdf: versione italiana di supporto, 12 pagine.
+relazione_en.html / relazione_it.html: versioni impaginate autonome, con figure
+SVG incorporate. Si aprono nel browser e si possono ristampare in PDF su A4.
+relazione_en.txt / relazione_it.txt: testo modificabile con tabella in formato
+lineare e riferimenti alle figure SVG nella sottocartella assets.
+
+Questa cartella contiene anche doc22 aggiornato e doc22_italiano.txt.
+materiali_originali/ conserva il PDF di Giovanni e il Gantt PNG originali.
+
+Il documento comprende tutti i cinque macro-temi richiesti. Mantiene i 15 ID
+di scenario del contributo di Giovanni. Le sezioni 4 e 5 sono nuove proposte
+redazionali basate sulle specifiche correnti e vanno revisionate dal gruppo.
+Non sono stati prodotti risultati applicativi, hardware o prestazionali.
+
+Il Gantt SVG riprende le barre e le responsabilità del grafico fornito;
+introduce lo stato in corso per il report al 18 novembre. L'immagine originale
+non è stata modificata. La scadenza finale di dicembre resta da confermare.
+
+completa_documento.py genera testo, HTML e SVG. Usa base_sezioni_1_3.txt come
+base inglese iniziale e contiene le integrazioni e la versione italiana.
+Le successive modifiche editoriali devono mantenere allineate le due lingue.
+I PDF sono esportazioni tramite Edge headless, non sono rigenerati dallo script.
+
+Verifiche eseguite: cinque sezioni e quindici ID univoci in entrambe le lingue;
+quattro SVG XML validi; esportazione di entrambi i PDF e verifica del testo
+estratto e del numero di pagine; ispezione visiva del diagramma inglese.
+Prima della consegna: revisione congiunta di testo, Gantt e impaginazione PDF.
