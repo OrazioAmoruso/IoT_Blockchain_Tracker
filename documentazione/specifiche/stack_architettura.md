@@ -6,7 +6,7 @@
 
 **Riferimenti di versione:** i numeri della bozza di Giovanni del 12 novembre 2026 sono candidati, non una combinazione verificata. Questa revisione del 16 novembre non dispone del riscontro originale dei comandi npm: non riconferma le patch come release correnti. La sezione 10 indica fonti e procedura per verificarle prima dello scheletro.
 
-Questo documento definisce lo stack e i confini architetturali del prototipo. Non crea lo scheletro: [P04](eventi_firme.md) specifica i messaggi firmati e [P05](api.md) i contratti HTTP. Il formato completo dei blocchi resta da completare come dichiarato in entrambi i documenti.
+Questo documento definisce lo stack e i confini architetturali del prototipo. Non crea lo scheletro: [P04](eventi_firme.md) specifica i messaggi firmati e [P05](api.md) i contratti HTTP. Il formato dei blocchi è proposto in [W01-B](blocchi_proposte.md), da revisionare e integrare prima del codice tra nodi.
 
 ## 1. Punto di partenza
 
@@ -153,7 +153,7 @@ Queste esclusioni sono scelte di perimetro e semplicità didattica, non affermaz
 - **Algoritmo e formati firmati (P04/P06):** P04 specifica Ed25519 puro, SHA-256, byte firmati, codifica, ID e vettori. P06 pianifica la verifica hardware; un eventuale cambio di algoritmo o confine di firma richiede revisione esplicita dei contratti.
 - **Modulo SQLite nativo:** l'installazione di `better-sqlite3` può dipendere da Node, sistema operativo e toolchain. Verificare il build su Windows/macOS e nell'immagine Docker prima di adottarlo per lo scheletro; mantenere la decisione rivalutabile se l'installazione è impraticabile.
 - **Competenze del team:** confermata esperienza comune JavaScript; approfondire TypeScript e SQL quanto necessario al prototipo. Entrambi devono saper spiegare i componenti essenziali.
-- **API, schemi e dipendenze condivise:** implementare i contratti P04/P05 senza varianti. Completare formato canonico dei blocchi e autenticazione delle proposte prima del codice tra nodi.
+- **API, schemi e dipendenze condivise:** implementare i contratti P04/P05 senza varianti. Revisionare e integrare la proposta W01-B su blocchi, genesis e autenticazione delle proposte prima del codice tra nodi.
 - **Porte e frontend:** P05 definisce proxy locale read-only e accesso same-origin; selezionare implementazione/configurazione e controllare conflitti Compose/Vite. Nessuna chiave privata o credenziale amministrativa nel bundle frontend.
 - **Versioni:** i numeri originali restano candidati senza riscontro originale allegato. Verificare disponibilità e compatibilità secondo la sezione 10. Non sono stati eseguiti benchmark o prove di installazione/build.
 

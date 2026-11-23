@@ -52,8 +52,9 @@ organizzazioni amministrativamente indipendenti.
 - [Piano di sviluppo: obiettivo 20 dicembre](documentazione/PIANO_SVILUPPO.md)
 
 Le specifiche definiscono caso d'uso, stack, messaggi firmati, API e piano hardware.
-Restano da completare formato canonico dei blocchi, hash e autenticazione delle
-proposte; versioni esatte e compatibilità delle dipendenze richiedono verifica.
+La [proposta W01-B](documentazione/specifiche/blocchi_proposte.md) completa
+genesis, formato dei blocchi, hash e firma delle proposte e attende revisione.
+Versioni esatte e compatibilità delle dipendenze richiedono ancora verifica.
 Le istruzioni di avvio saranno aggiunte con il primo incremento eseguibile.
 
 ## Struttura per lo sviluppo

@@ -1,0 +1,31 @@
+W01-B — VERIFICA DOCUMENTALE DEL 23 NOVEMBRE 2026
+
+Ambiente osservato: Windows, Node v24.20.0, Python 3.12.
+Nessuna dipendenza npm installata e nessuna identità operativa creata.
+
+Comandi dalla radice del repository:
+node documentazione/specifiche/verifica_blocchi.mjs
+python documentazione/specifiche/verifica_hash_blocchi.py
+
+Esito Node: positivo per genesis, 4 blocchi, 6 eventi, 12 voti, prova di possesso
+e 3 autorizzazioni per la rotazione V4. Byte e firme confrontati con le fixture
+congelate. Esito positivo per i casi negativi N01-N06 e separazione fra contesti
+di proposta e voto. N07-N08 sono casi applicativi pianificati, non test eseguiti.
+
+Esito Python indipendente: positivo per canonicalizzazione, hash SHA-256,
+collegamenti, attivazione configurazione/chiave H3-H4 e limiti delle fixture.
+
+Altezza  Blocco canonico  Envelope canonico  Profondità envelope
+1        1068 byte        2154 byte          8
+2         901 byte        1987 byte          8
+3        2673 byte        3759 byte          8
+4        1506 byte        2592 byte          8
+
+I numeri sono dimensioni delle fixture, non misure prestazionali del prototipo.
+vettori_p04.json preesistente invariato al controllo Git.
+
+Non verificati da questi comandi: parser lessicale di rete, validazione completa
+di genesis e stato applicativo, voto persistente, transazioni SQLite, crash,
+recupero distribuito, consenso fra processi, HTTP o hardware. I limiti massimi
+richiedono ancora test applicativi ai bordi. Specifica W01-B da revisionare con
+Giovanni prima di considerarla contratto concordato.
