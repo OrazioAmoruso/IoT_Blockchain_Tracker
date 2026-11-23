@@ -8,6 +8,10 @@ stessa cartella. [P05](api.md) definisce il trasporto HTTP; [P06](piano_hardware
 pianifica le prove hardware. Ogni modifica concordata dei contratti deve essere
 riportata nei documenti dipendenti prima dell'implementazione.
 
+**Integrazione proposta W01-B (23 novembre):** [blocchi_proposte.md](blocchi_proposte.md)
+definisce genesis, BLOCK e firma della proposta, con nuovi vettori separati.
+La proposta è da revisionare con Giovanni; non modifica i vettori P04 esistenti.
+
 ## 1. Decisioni e notazione
 
 - Ed25519 puro per firma/verifica; SHA-256 per identificativi e hash.
@@ -255,9 +259,10 @@ signature = hex(Ed25519.Sign(validator_private_key, message))
 
 La chiave è quella dell'identità all'altezza H, ricostruita dallo storico;
 `config_version` deve corrispondere alla configurazione all'inizio di H.
-Il blocco è identificato dal suo hash SHA-256. Il body esatto del blocco e
-il suo calcolo canonico devono essere fissati prima del codice del protocollo:
-P04 vincola il voto a tale hash, non introduce un formato implicito del blocco.
+Il blocco è identificato dal suo hash SHA-256. Il body esatto e il calcolo
+canonico sono proposti in [W01-B](blocchi_proposte.md), da revisionare prima
+del codice del protocollo. Il voto resta nel formato qui definito e vincola
+tale hash; nessun formato alternativo è implicito negli esempi HTTP.
 
 Prima di esporre la firma il nodo salva durevolmente la scelta e il voto per
 `(validator_id, chain_id, height)`. Stesso hash: restituzione del voto registrato;
@@ -385,7 +390,8 @@ Le scelte di riferimento comprendono profilo JSON e limiti, uso delle chiavi
 organizzative anche per gli eventi, sessione singola senza reset, regole sui
 conflitti e attivazione delle chiavi. Mantenere coerenza con P02/P03 nelle revisioni.
 
-Prima del codice del protocollo: definire formato canonico del blocco e hash;
+Prima del codice del protocollo: revisionare e integrare [W01-B](blocchi_proposte.md)
+su formato del blocco, hash, genesis e autenticazione delle proposte;
 prima della demo hardware: verificare profilo misura e comando di avvio pianificati
 in P06, libreria Ed25519 candidata e persistenza sul dispositivo. Verificare anche che le librerie
 scelte abbiano criteri compatibili di accettazione delle chiavi e firme Ed25519

@@ -16,11 +16,12 @@ un piccolo server HTTP per la sola diagnostica del buffer: questo giustifica
 l'eventuale uso di Fastify sul gateway e la porta 4100, senza spostarvi il consenso.
 L'acquisizione resta dietro `DeviceSource`, non diventa implicitamente HTTP.
 
-P04 non definisce ancora il body canonico completo del blocco. Dove appare
-`BLOCK` si intende tale oggetto futuro, non uno schema alternativo introdotto
-dagli esempi HTTP. Prima del codice tra nodi va completata quella specifica,
-inclusi hash e autenticazione della proposta; non basta il solo token peer.
-Gli endpoint sono specificati, ma il contratto di blocco resta una dipendenza aperta.
+L'integrazione proposta [W01-B](blocchi_proposte.md), del 23 novembre e da
+revisionare con Giovanni, definisce `BLOCK` come oggetto esatto `body`,
+`block_hash`, `proposer_signature`, insieme a genesis, transazioni e hash.
+Gli esempi HTTP fanno riferimento a quel contratto, non a uno schema alternativo.
+La sua revisione resta prerequisito del codice tra nodi: il solo token peer
+non sostituisce la firma del proponente o la validazione indipendente.
 
 ## 1. Convenzioni e autorizzazione
 
@@ -327,7 +328,9 @@ qualsiasi peer, senza coincidenza fra mittente e tutti i firmatari.
 
 ### 5.1 POST `/v1/consensus/proposals`
 
-Corpo `{"block":BLOCK}`. Verificare proposta e stato fino a H-1; la risposta
+Corpo `{"block":BLOCK}` secondo W01-B. Il token peer appartiene al proponente
+fisso; verificare anche `proposer_signature` con la chiave attiva in H.
+Verificare proposta e stato fino a H-1; la risposta
 200 `{"vote":VOTE}` arriva solo dopo persistenza durevole della scelta e del voto.
 Non si vota sulla sola parola del proponente.
 
@@ -356,6 +359,7 @@ La ricezione di un voto non finalizza da sola e non autorizza a votare per altri
 ### 5.3 POST `/v1/consensus/certificates`
 
 Corpo `{"block":BLOCK,"certificate":{"votes":[VOTE,VOTE,VOTE]}}`.
+Il certificato ammette 3 o 4 voti ordinati per identità, secondo W01-B.
 Verificare integralmente blocco e certificato prima di applicazione o risposta
 idempotente: un hash noto non rende autentico un certificato malformato.
 200 con altezza/hash se applicato o già applicato; 409 `NODE_BEHIND` se mancano
@@ -464,8 +468,9 @@ quindi l'esperimento multiflusso è un successivo scenario di validazione.
 | Evento P04 | 4096 byte ricevuti, 2048 canonici |
 | Rotazione P04 | 8192 byte ricevuti, 4096 canonici |
 | Voto P04 | 2048 byte ricevuti, 1024 canonici |
-| Proposta o blocco con certificato HTTP | 512 KiB ricevuti, proposta da confermare col formato del blocco |
-| Transazioni per blocco | massimo 64 proposto, al massimo una rotazione secondo P04 |
+| BLOCK completo | 256 KiB canonici, proposta W01-B da revisionare |
+| Proposta o blocco con certificato HTTP | 512 KiB ricevuti, proposta W01-B da revisionare |
+| Transazioni per blocco | 1–64 proposto W01-B, al massimo una rotazione secondo P04 |
 | Progressivo | 1–4294967295, senza overflow |
 | Oggetto evento/voto/rotazione | profondità massima 6 secondo P04 |
 | Contenitore HTTP blocco/certificato | profondità massima 10 proposta; ogni oggetto firmato mantiene il proprio limite |
@@ -556,10 +561,10 @@ Questa sezione descrive verifiche pianificate, non esecuzioni già effettuate.
 | Esempi per gateway e dashboard | 2, 3 e 9 |
 
 Proxy locale, diagnostica gateway, snapshot/journal, limiti operativi e quarantena
-sono scelte di riferimento da verificare nello scheletro, coerenti con P02/P04. Prima
-del codice tra nodi: completare il formato canonico BLOCK e il relativo hash,
-la struttura delle transazioni nel blocco e l'autenticazione della proposta.
-Questa lacuna non viene risolta con schemi provvisori incompatibili con P04.
+sono scelte di riferimento da verificare nello scheletro, coerenti con P02/P04.
+Prima del codice tra nodi: revisionare e integrare W01-B per BLOCK, genesis,
+hash, transazioni e firma della proposta. La proposta documentale non è ancora
+un'implementazione o un accordo già revisionato dal team.
 
 Il reverse proxy è riportato in P03 e va rappresentato nel diagramma di consegna, per
 custodire credenziali lato server senza introdurre Next.js. I contratti HTTP

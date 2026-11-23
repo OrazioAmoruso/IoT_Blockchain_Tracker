@@ -1,6 +1,8 @@
 # Specifiche correnti e preparazione della consegna architetturale
 
 **Allineamento:** 16 novembre 2026. P02–P06 risultano integrate in `main`.
+**Proposta successiva:** W01-B del 23 novembre aggiunge genesis, blocchi e
+proposte firmate; da revisionare prima di considerarla contratto concordato.
 La progettazione descrive il comportamento da realizzare; non esistono ancora
 componenti applicativi o risultati di prove hardware. Le revisioni si tracciano
 nelle pull request e nella cronologia, senza duplicare firme di approvazione nei file.
@@ -14,6 +16,8 @@ nelle pull request e nella cronologia, senza duplicare firme di approvazione nei
 | P03 | [Stack e architettura](stack_architettura.md) | TypeScript, Node, React/Vite, strati, proxy e dipendenze |
 | P04 | [Eventi firmati](eventi_firme.md) | Schemi, byte canonici, ID, firme, voti, sessioni e governance |
 | P04 / fixture | [Vettori di prova](vettori_p04.json) | Dati pubblici per confronto crittografico, non identità operative |
+| W01-B / proposta | [Genesis, blocchi e proposte](blocchi_proposte.md) | Schemi, hash, firma del proponente e confini transazionali; da revisionare |
+| W01-B / fixture | [Vettori blocchi](vettori_blocchi.json) e [verifica Node](verifica_blocchi.mjs) | Quattro blocchi con rotazione di V4, controlli documentali senza dipendenze |
 | P05 | [Contratti HTTP](api.md) | Ricezione, finalizzazione, attese, retry, consultazione e consenso |
 | P06 | [Piano hardware](piano_hardware.md) | UNO R3, HC-SR04, firma e persistenza da provare |
 
@@ -41,7 +45,7 @@ confini deve aggiornarne tutti i riferimenti.
 
 | Punto | Quando risolverlo / evidenza attesa |
 | --- | --- |
-| Body canonico del blocco, hash, transazioni e autenticazione della proposta | Prima del codice del protocollo tra nodi; integrazione della specifica condivisa |
+| Body canonico del blocco, genesis, hash, transazioni e autenticazione della proposta | Proposta W01-B disponibile; revisione con Giovanni e integrazione prima del protocollo tra nodi |
 | Patch esatte e compatibilità delle dipendenze | Con lo scheletro: metadati, installazione, build e lockfile verificati |
 | Implementazione concreta del proxy | Con deployment/Compose; nel PDF rappresentare ruolo e confini già definiti |
 | Dimensioni buffer, snapshot/journal e parametri prestazionali | Da implementare e misurare; valori P05 sono configurazioni iniziali |
