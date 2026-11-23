@@ -2,12 +2,15 @@
 
 Il team ha organizzato il lavoro e integrato le specifiche P02–P06 in `main`.
 Le responsabilità sotto costituiscono il riferimento per la collaborazione.
-Le disponibilità settimanali e la scadenza finale del prototipo devono ancora
-essere riportate esplicitamente: non coincidono automaticamente con le consegne intermedie.
+Le disponibilità settimanali restano da concordare. Dal 23 novembre l'obiettivo
+interno indicato da Orazio è essere pronti entro il 20 dicembre; la possibile
+consegna finale del 30 dicembre resta da confermare.
 
-**Prossima consegna:** PDF di progettazione architettonica, **22 novembre 2026
-ore 23:59**, nell'attività del macro-tema del gruppo. Solo il portavoce carica
-e preme Invia/Consegna; il portavoce va confermato tra i due membri.
+**Consegna architetturale prevista:** **22 novembre 2026, ore 23:59**.
+La relazione è preparata in `consegna22/`; l'invio effettivo non è verificato.
+Il [piano di sviluppo](PIANO_SVILUPPO.md) descrive le quattro settimane fino al
+20 dicembre e il margine successivo. L'[issue W01](issue/W01-23-29-novembre.md)
+è pronta da copiare su GitHub, non è una issue remota già creata.
 
 ## Responsabilità
 
@@ -46,9 +49,9 @@ hardware non sono stati eseguiti. I criteri sotto descrivono le attività origin
 le caselle non sono una copia sincronizzata dello stato delle issue GitHub.
 L'integrazione di un documento non certifica ogni criterio sperimentale.
 
-Ora si consolida la progettazione architettonica per il 22 novembre: Gantt,
-dominio e sfide, attributi di qualità, scelte motivate, modelli e diagrammi.
-La prova hardware resta un'attività da aprire ed eseguire presto, distinta dal piano P06.
+La progettazione architetturale è raccolta nella relazione del 22 novembre.
+Dal 23 novembre si prepara l'ambiente eseguibile, si completano i contratti del
+protocollo e si avviano le prove hardware, distinte dalla sola preparazione P06.
 
 
 ## P01 — Concordare responsabilità e disponibilità del team
