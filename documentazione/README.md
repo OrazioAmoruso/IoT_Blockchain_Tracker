@@ -8,6 +8,9 @@
 - [Piano di sviluppo fino al 20 dicembre](PIANO_SVILUPPO.md): incrementi settimanali,
   checkpoint e criteri finali; scadenza del 30 dicembre ancora da confermare.
 - [Issue W01: 23–29 novembre](issue/W01-23-29-novembre.md): testo da aprire su GitHub.
+- [Guida di avvio](GUIDA_AVVIO.md): installazione, controlli e verifica in Docker.
+- [Registro W01 dell'ambiente](verifiche/W01-ambiente.md): versioni scelte, esiti
+  per ambiente e log in `verifiche/`.
 - [Stato dell'arte in inglese](overleaf/) e [versione italiana](overleaf_ITA/):
   documenti della prima fase, conservati come riferimento storico.
 - [Bozza dimostrativa storica](BOZZA_DEMO.md): superata dalle specifiche correnti.

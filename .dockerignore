@@ -1,0 +1,16 @@
+# Contesto di build minimo per le immagini Docker del progetto.
+.git
+.github
+**/node_modules
+**/dist
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+.env
+.env.*
+*.pem
+*.key
+firmware
+test
+documentazione
+!documentazione/specifiche/vettori_p04.json

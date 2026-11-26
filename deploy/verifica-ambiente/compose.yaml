@@ -1,0 +1,12 @@
+# Uso (dalla radice del repository):
+#   docker compose -f deploy/verifica-ambiente/compose.yaml build
+#   docker compose -f deploy/verifica-ambiente/compose.yaml run --rm verifica
+# Il container non ha rete: la verifica HTTP usa solo il loopback interno.
+name: iotbt-verifica
+
+services:
+  verifica:
+    build:
+      context: ../..
+      dockerfile: deploy/verifica-ambiente/Dockerfile
+    network_mode: none

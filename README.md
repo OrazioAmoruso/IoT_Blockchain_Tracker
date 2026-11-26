@@ -9,8 +9,8 @@ IoT e un registro permissioned condiviso da quattro organizzazioni.
 
 ## Stato del progetto
 
-La struttura delle cartelle per lo sviluppo è predisposta; il prototipo non è
-ancora implementato e non sono disponibili risultati sperimentali.
+La struttura delle cartelle e l'ambiente npm/TypeScript sono predisposti (W01);
+il prototipo non è ancora implementato e non sono disponibili risultati sperimentali.
 
 Le specifiche P02–P06 sono integrate in `main` come riferimento documentale.
 La relazione architetturale per la scadenza del **22 novembre 2026, ore 23:59**
@@ -50,12 +50,14 @@ organizzazioni amministrativamente indipendenti.
 - [Indice delle specifiche correnti e punti aperti](documentazione/specifiche/README.md)
 - [Organizzazione del lavoro](documentazione/PIANO_COLLABORAZIONE.md)
 - [Piano di sviluppo: obiettivo 20 dicembre](documentazione/PIANO_SVILUPPO.md)
+- [Guida di avvio per lo sviluppo](documentazione/GUIDA_AVVIO.md)
+- [Registro W01 dell'ambiente eseguibile](documentazione/verifiche/W01-ambiente.md)
 
 Le specifiche definiscono caso d'uso, stack, messaggi firmati, API e piano hardware.
 La [proposta W01-B](documentazione/specifiche/blocchi_proposte.md) completa
 genesis, formato dei blocchi, hash e firma delle proposte e attende revisione.
-Versioni esatte e compatibilità delle dipendenze richiedono ancora verifica.
-Le istruzioni di avvio saranno aggiunte con il primo incremento eseguibile.
+Versioni scelte e controlli eseguiti sono nel [registro W01](documentazione/verifiche/W01-ambiente.md);
+la [guida di avvio](documentazione/GUIDA_AVVIO.md) spiega installazione e verifiche.
 
 ## Struttura per lo sviluppo
 
@@ -77,10 +79,17 @@ test/e2e/                      Scenari integrati multi-nodo
 documentazione/                Specifiche, relazioni e materiali
 ```
 
-Le cartelle contengono soltanto file `.gitkeep` per conservarle in Git.
-Manifest npm, configurazioni TypeScript, dipendenze e comandi di avvio saranno
-introdotti nel prossimo incremento. In PowerShell usare `npm.cmd` se `npm`
-è bloccato dalla policy degli script, senza modificare la policy di sistema.
+Sono workspace npm `packages/node` e `packages/dashboard`; le altre cartelle
+contengono ancora soltanto `.gitkeep`. Avvio rapido con Node 24.22.x:
+
+```powershell
+npm.cmd ci
+npm.cmd run verifica
+```
+
+In PowerShell usare `npm.cmd` se `npm` è bloccato dalla policy degli script,
+senza modificare la policy di sistema. Dettagli nella
+[guida di avvio](documentazione/GUIDA_AVVIO.md).
 
 I documenti Overleaf dello stato dell'arte conservano la proposta della prima
 consegna: gli eventuali riferimenti a Next.js sono storici. Per le scelte correnti

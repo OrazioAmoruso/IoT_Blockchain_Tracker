@@ -2,7 +2,7 @@
 
 **Issue:** P03 — Scegliere stack e organizzazione dei componenti. **Referente:** Giovanni. **Revisore:** Orazio. **Dipendenza:** P01.
 
-**Stato:** stack di riferimento integrato in `main`; versioni esatte e compatibilità da verificare nello scheletro.
+**Stato:** stack di riferimento integrato in `main`. Versioni esatte selezionate in W01 e registrate in [verifiche/W01-ambiente.md](../verifiche/W01-ambiente.md); la compatibilità è verificata solo negli ambienti lì indicati.
 
 **Riferimenti di versione:** i numeri della bozza di Giovanni del 12 novembre 2026 sono candidati, non una combinazione verificata. Questa revisione del 16 novembre non dispone del riscontro originale dei comandi npm: non riconferma le patch come release correnti. La sezione 10 indica fonti e procedura per verificarle prima dello scheletro.
 
@@ -135,7 +135,7 @@ Nel gateway e nel simulatore potranno essere introdotte sottocartelle quando eme
 
 Porte della demo: nodi `4001–4004`, diagnostica gateway `4100`, ingresso proxy/dashboard `3000`. Pubblicare le porte di accesso solo su loopback secondo P05. In sviluppo, configurare Vite su una porta distinta, per esempio `3001`, con `/api` inoltrato al proxy: non presumere il default o avviare due servizi sulla stessa porta. Controllare conflitti sul PC; il simulatore non richiede un server HTTP.
 
-Comandi obiettivo dello scheletro, **non ancora disponibili**: `npm ci`, `npm test`, `npm run dev:node`, `docker compose up`. Non sono comandi eseguibili finché non sarà creato il relativo scheletro.
+Comandi disponibili da W01: `npm ci`, `npm run typecheck`, `npm run build`, `npm test`, `npm run verifica:ambiente` (vedere la [guida di avvio](../GUIDA_AVVIO.md)). Ancora **non disponibili**: `npm run dev:node` e il `docker compose up` della demo integrata.
 
 ## 7. Motivazione delle esclusioni
 

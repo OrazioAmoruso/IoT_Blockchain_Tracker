@@ -1,0 +1,98 @@
+### 2026-11-26T09:38:56Z — VM Linux Ubuntu 22.04.5 LTS, kernel 6.8.0-149-generic, x86_64, sul PC di Giovanni
+### node v24.22.3, npm 11.19.1
+
+$ npm ci --no-audit --no-fund
+
+added 103 packages in 3s
+[exit 0]
+
+$ npm run typecheck
+
+> iot-blockchain-tracker@0.0.0 typecheck
+> npm run typecheck --workspaces
+
+
+> @iotbt/node@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @iotbt/dashboard@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+[exit 0]
+
+$ npm run build
+
+> iot-blockchain-tracker@0.0.0 build
+> npm run build --workspaces
+
+
+> @iotbt/node@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> @iotbt/dashboard@0.0.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.23 kB
+dist/assets/index-BrcanOHt.js  219.97 kB │ gzip: 68.85 kB
+
+✓ built in 351ms
+[exit 0]
+
+$ npm test
+
+> iot-blockchain-tracker@0.0.0 test
+> npm run test --workspaces --if-present
+
+
+> @iotbt/node@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/packages/node
+
+ ✓ verifiche/ambiente.test.ts (4 tests) 312ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:39:12
+   Duration  779ms (tests 54%, import 28%, transform 16%, worker 1%)
+
+[exit 0]
+
+$ npm run verifica:ambiente
+
+> iot-blockchain-tracker@0.0.0 verifica:ambiente
+> npm run verifica:ambiente --workspace @iotbt/node
+
+
+> @iotbt/node@0.0.0 verifica:ambiente
+> tsx verifiche/esegui-verifica-ambiente.ts
+
+Verifica d'ambiente IoT-Blockchain Tracker — 2026-11-26T09:39:14.604Z
+Sistema: linux 6.8.0-149-generic (x64), Node 24.22.3
+SUPERATA  Runtime Node.js: node 24.22.3, linux/x64
+SUPERATA  SQLite (better-sqlite3): sqlite 3.54.1, WAL attivo, commit persistito e rollback verificato su file temporaneo
+SUPERATA  HTTP in-process (Fastify + fetch): inject e richiesta reale su http://127.0.0.1:41905 (porta effimera, solo loopback)
+SUPERATA  Ed25519 e SHA-256 su vettori pubblici: RFC 8032 TEST 1, event_id e firme di evento/voto P04 coerenti in @noble e node:crypto; alterazioni rifiutate
+Esito: 4/4 verifiche superate.
+[exit 0]
+
+$ npm run verifica:bundle
+
+> iot-blockchain-tracker@0.0.0 verifica:bundle
+> npm run verifica:bundle --workspace @iotbt/dashboard
+
+
+> @iotbt/dashboard@0.0.0 verifica:bundle
+> node scripts/verifica-bundle.mjs
+
+Controllo bundle: 2 file in dist/.
+Nessun pattern di credenziale trovato nel bundle.
+[exit 0]
