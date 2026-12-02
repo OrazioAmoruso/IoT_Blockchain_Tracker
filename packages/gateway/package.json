@@ -1,0 +1,13 @@
+{
+  "name": "@iotbt/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@iotbt/shared": "0.0.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@iotbt/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --conditions=development --test src/__tests__/p04.test.ts"
+  },
+  "exports": {
+    "./canonical": {
+      "development": "./src/canonical.ts",
+      "types": "./dist/canonical.d.ts",
+      "default": "./dist/canonical.js"
+    },
+    "./events": {
+      "development": "./src/events.ts",
+      "types": "./dist/events.d.ts",
+      "default": "./dist/events.js"
+    },
+    "./strict_json": {
+      "development": "./src/strict_json.ts",
+      "types": "./dist/strict_json.d.ts",
+      "default": "./dist/strict_json.js"
+    }
+  }
+}

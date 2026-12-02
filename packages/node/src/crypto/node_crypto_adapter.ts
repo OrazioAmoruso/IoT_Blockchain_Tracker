@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
-import { eventIdBytes, eventSigningBytes, validateEvent } from '../../../shared/src/events.ts';
+import { eventIdBytes, eventSigningBytes, validateEvent } from '@iotbt/shared/events';
 import type { HasherPort, SignaturePort } from './ports.ts';
 
 // DER prefixes for Ed25519 keys carrying a 32-byte seed or public key (RFC 8410).
