@@ -1,0 +1,98 @@
+W01-A — verifica su Windows x64 (Windows NT 10.0.26300.0)
+Node.js v24.20.0, npm 12.0.2
+TypeScript 5.9.3
+Fastify 5.12.8, better-sqlite3 13.2.0
+React e React DOM 19.3.1, Vite 8.4.1, @vitejs/plugin-react 6.3.1
+@types/node 24.19.4, @types/better-sqlite3 9.6.0
+@types/react 19.3.3, @types/react-dom 19.3.0
+
+npm.cmd install ha generato package-lock.json. Install e ci sono terminati
+con codice 0, 82 pacchetti aggiunti e 0 vulnerabilità riportate da npm.
+Durante ci, npm ha bloccato lo script di compilazione di better-sqlite3.
+Dopo ci, node --test packages/node/dist/smoke.test.js ha superato tutte e
+tre le prove, compresa la transazione con il binario SQLite precompilato.
+
+Docker CLI 29.6.2 e Docker Compose v5.3.1 rispondono ai comandi di versione.
+Entrambi segnalano accesso negato al file di configurazione utente Docker.
+Daemon Docker e altri ambienti fuori dalla verifica.
+
+> npm.cmd run typecheck
+npm notice run iot-blockchain-tracker@0.0.0 typecheck
+npm notice run npm run typecheck --workspaces
+npm notice run @iotbt/shared@0.0.0 typecheck
+npm notice run tsc --noEmit
+npm notice run @iotbt/node@0.0.0 typecheck
+npm notice run @iotbt/gateway@0.0.0 typecheck
+npm notice run @iotbt/simulator@0.0.0 typecheck
+npm notice run @iotbt/dashboard@0.0.0 typecheck
+
+Codice di uscita 0
+
+> npm.cmd test
+npm notice run iot-blockchain-tracker@0.0.0 test
+npm notice run npm test --workspace @iotbt/shared
+npm notice run @iotbt/shared@0.0.0 test
+npm notice run node --conditions=development --test src/__tests__/p04.test.ts
+✔ event vector matches canonical body, ID input, hash, signing bytes and signature (49.6387ms)
+✔ rejects a changed reading with either the original or the recalculated ID (3.8154ms)
+✔ verifies the vote vector and rejects reuse of an event signature in another domain (7.2003ms)
+✔ reconstructs the rotation ID, proof of possession and three approval vectors (11.2012ms)
+✔ rejects malformed or wrong-length raw key and signature hex (3.2703ms)
+✔ accepts all four payload shapes and applies exact fields, versions and ranges (20.3452ms)
+✔ rejects duplicate keys at both levels, including equivalent escaped keys (6.2667ms)
+✔ rejects non-P04 integer spellings before numeric conversion (13.889ms)
+✔ rejects forbidden strings, invalid UTF-8, BOM and unsupported JSON values (4.3967ms)
+✔ enforces inclusive received and canonical byte limits and container depth (2.9059ms)
+✔ key order, legal whitespace and equivalent escapes preserve canonical bytes and ID (14.0505ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1508.2173
+
+Codice di uscita 0
+
+> npm.cmd run smoke
+npm notice run iot-blockchain-tracker@0.0.0 smoke
+npm notice run npm run smoke --workspace @iotbt/node
+npm notice run @iotbt/node@0.0.0 smoke
+npm notice run node --conditions=development --test src/smoke.test.ts
+✔ better-sqlite3 commits and rolls back an in-memory transaction (114.5162ms)
+✔ Fastify handles an in-process HTTP request (1806.4781ms)
+✔ the existing adapter signs and verifies Ed25519 (13.0946ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5058.5983
+
+Codice di uscita 0
+
+> npm.cmd run build
+npm notice run iot-blockchain-tracker@0.0.0 build
+npm notice run npm run build --workspaces
+npm notice run @iotbt/shared@0.0.0 build
+npm notice run tsc -p tsconfig.build.json
+npm notice run @iotbt/node@0.0.0 build
+npm notice run tsc
+npm notice run @iotbt/gateway@0.0.0 build
+npm notice run @iotbt/simulator@0.0.0 build
+npm notice run @iotbt/dashboard@0.0.0 build
+npm notice run vite build
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-BC6HMgpn.js  219.08 kB │ gzip: 68.54 kB
+
+✓ built in 784ms
+
+Codice di uscita 0
