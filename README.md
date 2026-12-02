@@ -55,6 +55,7 @@ Le specifiche definiscono caso d'uso, stack, messaggi firmati, API e piano hardw
 La [proposta W01-B](documentazione/specifiche/blocchi_proposte.md) completa
 genesis, formato dei blocchi, hash e firma delle proposte e attende revisione.
 
+
 ## Avvio locale
 
 Usare Node.js 24.20.0 (indicato in `.nvmrc`) e npm 12.0.2.
@@ -102,6 +103,12 @@ deploy/                        Configurazioni di deployment e proxy
 test/e2e/                      Scenari integrati multi-nodo
 documentazione/                Specifiche, relazioni e materiali
 ```
+
+
+Le cartelle contengono soltanto file `.gitkeep` per conservarle in Git.
+Manifest npm, configurazioni TypeScript, dipendenze e comandi di avvio saranno
+introdotti nel prossimo incremento. In PowerShell usare `npm.cmd` se `npm`
+è bloccato dalla policy degli script, senza modificare la policy di sistema.
 
 I documenti Overleaf dello stato dell'arte conservano la proposta della prima
 consegna: gli eventuali riferimenti a Next.js sono storici. Per le scelte correnti
