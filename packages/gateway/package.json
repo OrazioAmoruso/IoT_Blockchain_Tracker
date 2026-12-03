@@ -5,9 +5,18 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc"
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --conditions=development --test src/__tests__/*.test.ts",
+    "dev": "node --conditions=development src/main.ts",
+    "start": "node dist/main.js"
   },
   "dependencies": {
-    "@iotbt/shared": "0.0.0"
+    "@iotbt/shared": "0.0.0",
+    "@iotbt/simulator": "0.0.0",
+    "better-sqlite3": "13.2.0",
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0"
   }
 }
