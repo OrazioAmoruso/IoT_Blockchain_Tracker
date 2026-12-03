@@ -6,6 +6,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
+    "test": "node --conditions=development --test src/domain/__tests__/*.test.ts src/__tests__/*.test.ts",
+    "dev": "node --conditions=development src/index.ts",
+    "start": "node dist/index.js",
     "smoke": "node --conditions=development --test src/smoke.test.ts"
   },
   "dependencies": {
