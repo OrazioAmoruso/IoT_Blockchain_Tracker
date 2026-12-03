@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm test --workspace @iotbt/shared",
+    "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces",
     "smoke": "npm run smoke --workspace @iotbt/node"
   },
