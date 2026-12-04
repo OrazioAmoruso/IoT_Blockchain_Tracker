@@ -1,1 +1,11 @@
-export {};
+export type { DeviceSource } from './device_source.ts';
+export { FileJournal, JournalError, MemoryJournal } from './journal.ts';
+export type { Journal, JournalState, PendingEvent } from './journal.ts';
+export { createRandom, demoScenario, hcEchoProfile, scenarioValues, valueFor } from './scenarios.ts';
+export type { ReadingKind } from './scenarios.ts';
+export { createEd25519Signer, sha256Hex, verifyEd25519 } from './signer.ts';
+export type { DeviceSigner } from './signer.ts';
+export { DeviceError, SimulatedDevice } from './simulated_device.ts';
+export type { DeviceConfig } from './simulated_device.ts';
+export { SimulatorAdapter } from './simulator_adapter.ts';
+export type { SimulatorAdapterOptions } from './simulator_adapter.ts';

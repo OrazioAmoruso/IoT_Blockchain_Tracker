@@ -1,0 +1,22 @@
+{
+  "db_path": "C:\\percorso\\privato\\gateway.sqlite",
+  "status_server": { "host": "127.0.0.1", "port": 4100 },
+  "reader_token": "<token-reader-di-almeno-16-caratteri>",
+  "nodes": [
+    { "node_id": "V1", "base_url": "http://127.0.0.1:4001", "ingest_token": "<token-ingest-del-nodo-V1>" },
+    { "node_id": "V2", "base_url": "http://127.0.0.1:4002", "ingest_token": "<token-ingest-del-nodo-V2>" },
+    { "node_id": "V3", "base_url": "http://127.0.0.1:4003", "ingest_token": "<token-ingest-del-nodo-V3>" },
+    { "node_id": "V4", "base_url": "http://127.0.0.1:4004", "ingest_token": "<token-ingest-del-nodo-V4>" }
+  ],
+  "simulator": {
+    "journal_path": "C:\\percorso\\privato\\simulator-journal.json",
+    "chain_id": "iotbt-demo",
+    "shipment_id": "SPED-001",
+    "device_id": "DEV-001",
+    "key_id": "DEV-001-K1",
+    "session_id": "SESSION-001",
+    "seed_hex": "<seme di prova di 32 byte in hex minuscolo, mai una chiave reale>",
+    "scenario_seed": 42,
+    "delayed_sequences": [6]
+  }
+}
