@@ -1,8 +1,13 @@
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import './styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <main>
-    <h1>IoT Blockchain Tracker</h1>
-    <p>La dashboard non è ancora collegata ai nodi.</p>
-  </main>,
+const root = document.getElementById('root');
+if (root === null) throw new Error('Elemento #root non trovato');
+
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );

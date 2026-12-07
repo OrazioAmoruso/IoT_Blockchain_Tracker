@@ -1,0 +1,10 @@
+{
+  "listen": { "host": "127.0.0.1", "port": 3000 },
+  "nodes": [
+    { "node_id": "V1", "base_url": "http://127.0.0.1:4001", "reader_token": "<token-reader-del-nodo-V1>" },
+    { "node_id": "V2", "base_url": "http://127.0.0.1:4002", "reader_token": "<token-reader-del-nodo-V2>" },
+    { "node_id": "V3", "base_url": "http://127.0.0.1:4003", "reader_token": "<token-reader-del-nodo-V3>" },
+    { "node_id": "V4", "base_url": "http://127.0.0.1:4004", "reader_token": "<token-reader-del-nodo-V4>" }
+  ],
+  "gateway": { "base_url": "http://127.0.0.1:4100", "reader_token": "<token-reader-del-gateway>" }
+}
