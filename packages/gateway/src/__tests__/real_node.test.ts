@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { MemoryJournal, SimulatorAdapter, createEd25519Signer, sha256Hex } from '@iotbt/simulator';
-import type { DeviceSource } from '@iotbt/simulator';
+import type { DeviceSource } from '@iotbt/shared/device_source';
 import { device, harness, ingestToken, readerToken, testSeed } from './helpers.ts';
 
 /**

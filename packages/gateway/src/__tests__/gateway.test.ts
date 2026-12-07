@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { parseEvent } from '@iotbt/shared/events';
 import { MemoryJournal, SimulatorAdapter } from '@iotbt/simulator';
-import type { DeviceSource } from '@iotbt/simulator';
+import type { DeviceSource } from '@iotbt/shared/device_source';
 import { ConfigError, parseGatewayConfig } from '../config.ts';
 import { backoffDelay, parseRetryAfter } from '../delivery/retry_policy.ts';
 import type { FinalizationVerifier } from '../finalization/verifier.ts';

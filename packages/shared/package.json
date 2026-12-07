@@ -23,6 +23,11 @@
       "development": "./src/strict_json.ts",
       "types": "./dist/strict_json.d.ts",
       "default": "./dist/strict_json.js"
+    },
+    "./device_source": {
+      "development": "./src/device_source.ts",
+      "types": "./dist/device_source.d.ts",
+      "default": "./dist/device_source.js"
     }
   }
 }
