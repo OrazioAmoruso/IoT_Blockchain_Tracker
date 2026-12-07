@@ -1,4 +1,3 @@
-export type { DeviceSource } from './device_source.ts';
 export { FileJournal, JournalError, MemoryJournal } from './journal.ts';
 export type { Journal, JournalState, PendingEvent } from './journal.ts';
 export { createRandom, demoScenario, hcEchoProfile, scenarioValues, valueFor } from './scenarios.ts';

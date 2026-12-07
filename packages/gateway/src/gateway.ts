@@ -1,5 +1,5 @@
 import { parseEvent } from '@iotbt/shared/events';
-import type { DeviceSource } from '@iotbt/simulator';
+import type { DeviceSource } from '@iotbt/shared/device_source';
 import type { GatewayBuffer } from './buffer/sqlite_buffer.ts';
 import { NodeClient } from './delivery/node_client.ts';
 import { backoffDelay } from './delivery/retry_policy.ts';
