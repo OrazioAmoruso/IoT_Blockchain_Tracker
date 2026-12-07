@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p server/tsconfig.json",
     "build": "vite build",
-    "dev": "vite --host 127.0.0.1 --port 3001 --strictPort"
+    "dev": "vite --host 127.0.0.1 --port 3001 --strictPort",
+    "proxy": "node --conditions=development server/main.ts",
+    "test": "node --conditions=development --test test/*.test.ts server/__tests__/*.test.ts"
   },
   "dependencies": {
+    "fastify": "5.12.8",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
