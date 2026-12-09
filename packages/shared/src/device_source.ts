@@ -1,9 +1,8 @@
 /**
  * Contratto d'ingresso tra una sorgente di eventi del dispositivo e il gateway.
  *
- * POSIZIONE PROVVISORIA: proposto di spostarlo in packages/shared, così gateway,
- * simulatore e futuro adapter ESP32 lo condividono senza dipendere l'uno
- * dall'altro (da concordare con Orazio).
+ * Sta in @iotbt/shared perché lo implementano più sorgenti (simulatore,
+ * adapter seriale ESP32) e lo consuma il gateway, senza dipendenze reciproche.
  *
  * Semantica, allineata a P04 §5 e al protocollo seriale previsto da P06:
  * - `next()` restituisce una riga: un evento P04 completo in JSON, senza il LF

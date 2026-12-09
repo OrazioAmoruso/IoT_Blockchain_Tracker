@@ -1,4 +1,4 @@
-import type { DeviceSource } from './device_source.ts';
+import type { DeviceSource } from '@iotbt/shared/device_source';
 import type { SimulatedDevice } from './simulated_device.ts';
 
 export type SimulatorAdapterOptions = {
