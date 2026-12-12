@@ -60,6 +60,60 @@ Spuntare l'opzione concordata tra Orazio e Giovanni:
   - **Vincoli:** cambia il confine di fiducia (la firma autentica il gateway, non il collegamento seriale dal sensore); aggiornamento esplicito della documentazione secondo quanto già concordato con i tutor.
 
 ### Esito registrato
-- **Scelta confermata:** *(Opzione A / Opzione B)*
-- **Data decisione:** `2026-12-__`
-- **Prossimo passo assegnato a Orazio:** *(es. avvio core locale + ordine/setup ESP32 oppure adattamento sketch seriale UNO R3 e aggiornamento confine di fiducia)*
+- [x] Esito registrato (12/12/2026): **GO su Opzione A — Freenove ESP32-WROOM** (firma P04 sul dispositivo, persistenza NVS atomica A/B,   scartata Opzione B).
+
+---
+
+## 5. Verifica sperimentale Opzione A — ESP32 (Esito: GO)
+
+**Data collaudo:** 12 dicembre 2026  
+**Verdetto:** **GO su Opzione A (ESP32)** — Opzione B (firma sul gateway) definitivamente scartata.
+
+### 5.1 Configurazione hardware e software validata
+
+| Componente | Configurazione verificata |
+| :--- | :--- |
+| **Scheda MCU** | Freenove ESP32-WROOM (`ESP32-D0WD-V3` rev. v3.1, Dual Core 240 MHz, 4 MB Flash, USB-C su `COM5`) |
+| **Sensore** | HC-SR04 (alimentazione `5V` da pin USB della board) |
+| **Pinout GPIO** | `VCC → 5V`, `GND → GND`, `TRIG → GPIO 26`, `ECHO → partitore → GPIO 27` |
+| **Adattamento livelli `ECHO`** | Partitore resistivo `R1 = 1 kΩ` / `R2 = 2 kΩ` (riduce l'impulso da `5 V` a `3,33 V`, entro il limite `3,3 V` dei GPIO ESP32) |
+| **Toolchain e librerie** | Core `esp32 4.0.0`, libreria `Crypto 0.4.0` (Rhys Weatherley: `SHA256`, `Ed25519`), `Preferences` (NVS) |
+| **Interfaccia seriale** | `115200 baud`, `8N1`, UTF-8/ASCII, delimitatore `\n` (`LF`) |
+
+### 5.2 Confronto sperimentale UNO R3 vs ESP32-WROOM
+
+| Metrica P04 / P06 | ELEGOO UNO R3 (H3b) | Freenove ESP32-WROOM (12/12/2026) | Esito |
+| :--- | :--- | :--- | :--- |
+| **Vettore P04 (`vettori_p04.json`)** | PASS (solo firma isolata) | **PASS** (`publicKey`, `event_id`, `signature`, `verify` — `signing_bytes` 396 B) | Conformità P04 100% |
+| **Tempo derivazione chiave pubblica** | — | **`49,59 ms`** (`49591 µs`) | Solo al boot / provisioning |
+| **Tempo firma `Ed25519::sign`** | — | **`50,31 ms`** (`50312 µs`) | **`0,34%`** del periodo `15 s` |
+| **Durata max ciclo (sensore + firma)** | — | **`~80,31 ms`** (`30 ms` timeout eco + `50,31 ms` firma) | **`0,54%`** del periodo `15 s` (**margine `99,46%`**, requisito P06 `≥ 20%`) |
+| **Memoria residua dopo `Ed25519::sign`** | `9 B` SRAM residua | **`336.776 B` free heap** + **`5.840 B` task stack free** | Ampio margine operativo |
+| **Storage persistente integrato** | EEPROM esterna/limitata | **NVS integrata** (doppio slot atomico A/B con `version` + `CRC32`) | Recupero garantito post-reset |
+| **Esito gate P06** | **NO-GO** | **GO** | **Opzione A adottata** |
+
+### 5.3 Evidenze raccolte nelle tre prove su hardware
+
+1. **Collaudo sensore HC-SR04 (`esp32_hcsr04_echo_test/esp32_hcsr04_echo_test.ino`):**
+   * Timeout configurato a `30000 µs` (`value = 0` su assenza eco).
+   * **Ostacolo vicino ("coperchio chiuso", ~4–16 cm):** letture tra `235 µs` e `953 µs`, con stabilità di `774–783 µs` (~13,4 cm, oscillazione ±5 µs).
+   * **Ostacolo lontano / campo aperto ("coperchio aperto"):** letture tra `12.661 µs` e `25.368 µs`, oppure `0` (`TIMEOUT`).
+   * Il margine netto tra stato chiuso e aperto conferma l'adeguatezza della soglia provvisoria `2000 µs` lato Dashboard.
+
+2. **Self-test crittografico P04 (`esp32_p04_crypto_selftest/esp32_p04_crypto_selftest.ino`):**
+   * Eseguito contro il vettore pubblico `vettori_p04.json` (RFC 8032 §7.1 TEST 1).
+   * Tutti i controlli (`publicKey`, `event_id`, `signature`, verifica locale Ed25519) hanno restituito `PASS` con `336.776 B` di heap libero e `5.840 B` di stack residuo.
+
+3. **Collaudo firmware operativo (`firmware/esp32_tracker/esp32_tracker.ino`):**
+   * **Provisioning locale e derivazione chiave:** comando `PROVISION` su NVS con chiave pubblica derivata (`79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664`), senza mai esporre il seed su seriale.
+   * **Emissione P04 e verifica esterna indipendente:** prodotti e verificati esternamente (JSON canonico esatto, `SHA-256` `event_id` e firma `Ed25519`) sia `sequence_number = 1` (`value = 3713`, `528 B`) sia `sequence_number = 2` (`value = 0` timeout sensore, `525 B`).
+   * **Backpressure e recovery NVS:** senza `ACK`, ritrasmissione ogni `3 s` degli stessi identici byte preceduti da `#BACKPRESSURE <event_id>`. Dopo reset fisico (`POWERON_RESET`), ripristino automatico da NVS (`#READY state=IDLE last_seq=1 pending=<event_id>`) e ritrasmissione identica dopo `START`.
+   * **ACK idempotente:** la ricezione di `ACK <event_id>` libera lo slot pendente senza far regredire `last_sequence`, emette `#WARN OVERRUN_AFTER_ACK` se il periodo è scaduto durante l'attesa e abilita la lettura successiva (`sequence_number = 2`).
+
+### 5.4 Decisione architetturale risultante (`W02-C`)
+
+* **Architettura confermata:** firma end-to-end sul dispositivo **ESP32-WROOM** (`firmware/esp32_tracker/`), invio di righe JSON P04 (`{...}\n`) su USB seriale `115200 8N1` separate dai messaggi di controllo (`#...`), integrazione lato Gateway tramite `SerialAdapter implements DeviceSource`.
+* **Evidenze versionate nel repository:**
+  * `firmware/prove_p06/esp32_hcsr04_echo_test/esp32_hcsr04_echo_test.ino`
+  * `firmware/prove_p06/esp32_p04_crypto_selftest/esp32_p04_crypto_selftest.ino`
+  * `firmware/esp32_tracker/esp32_tracker.ino`
