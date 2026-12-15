@@ -1,0 +1,11 @@
+{
+  "name": "iotbt-esp32-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Utility locali di provisioning e collaudo contratto seriale W02-C per ESP32",
+  "dependencies": {
+    "@serialport/parser-readline": "^12.0.0",
+    "serialport": "^12.0.0"
+  }
+}
