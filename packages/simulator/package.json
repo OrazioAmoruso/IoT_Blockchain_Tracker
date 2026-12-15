@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "test": "node --conditions=development --test src/__tests__/*.test.ts"
+    "test": "node --conditions=development --test src/__tests__/*.test.ts",
+    "lifecycle": "node --conditions=development src/lifecycle/cli.ts"
   },
   "dependencies": {
     "@iotbt/shared": "0.0.0"
