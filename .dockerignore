@@ -1,0 +1,9 @@
+.git
+.demo-runtime
+node_modules
+**/node_modules
+**/dist
+firmware
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

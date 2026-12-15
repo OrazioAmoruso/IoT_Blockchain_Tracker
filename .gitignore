@@ -46,3 +46,4 @@ __pycache__/
 *.out
 *.synctex.gz
 *.toc
+.demo-runtime/
