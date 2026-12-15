@@ -67,6 +67,10 @@ export class SerialAdapter implements DeviceSource {
     this.#log = options.log ?? (() => {});
     link.onLine((line) => this.#receive(line));
     link.onClose((reason) => {
+      this.#clearReadyTimer();
+      // serialport può emettere `error` e subito dopo `close`: il secondo avviso
+      // non sovrascrive la causa reale. Una chiusura voluta (close()) non è un errore.
+      if (!this.#status.open) return;
       this.#status.open = false;
       this.#status.lastError = reason;
       this.#log(`${this.sourceId}: porta chiusa (${reason})`);
@@ -74,7 +78,8 @@ export class SerialAdapter implements DeviceSource {
     if (this.#autoStart) {
       // Se la scheda non si riavvia all'apertura della porta, #READY può non arrivare.
       this.#readyTimer = setTimeout(() => {
-        if (!this.#status.ready) void this.startSampling();
+        this.#readyTimer = undefined;
+        if (!this.#status.ready && this.#status.open) void this.startSampling().catch(() => {});
       }, options.readyTimeoutMs ?? 3_000);
     }
   }
@@ -98,7 +103,7 @@ export class SerialAdapter implements DeviceSource {
   }
 
   async close(): Promise<void> {
-    if (this.#readyTimer !== undefined) clearTimeout(this.#readyTimer);
+    this.#clearReadyTimer();
     if (this.#status.open) {
       try {
         await this.#link.write(stopCommand);
@@ -108,6 +113,11 @@ export class SerialAdapter implements DeviceSource {
     }
     this.#status.open = false;
     await this.#link.close();
+  }
+
+  #clearReadyTimer(): void {
+    if (this.#readyTimer !== undefined) clearTimeout(this.#readyTimer);
+    this.#readyTimer = undefined;
   }
 
   async #write(text: string): Promise<void> {
@@ -138,6 +148,7 @@ export class SerialAdapter implements DeviceSource {
         this.#status.lastControl = classified.line;
         if (classified.name === 'READY') {
           this.#status.ready = true;
+          this.#clearReadyTimer();
           if (this.#autoStart) void this.startSampling().catch(() => {});
         } else if (classified.name === 'BACKPRESSURE') {
           this.#status.backpressure++;

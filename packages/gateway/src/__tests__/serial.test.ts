@@ -103,6 +103,41 @@ test('autoStart: START a ogni #READY, oppure una volta se #READY non arriva', as
   assert.equal(silent.closed, true);
 });
 
+test('porta chiusa nei primi 3 s: nessun START dal timer, nessuna promise rifiutata, causa reale conservata', async () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    const link = new FakeLink();
+    const adapter = new SerialAdapter(link, { autoStart: true, readyTimeoutMs: 20 });
+    link.disconnect('USB_UNPLUGGED');
+    link.disconnect('CLOSED');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(link.written, []);
+    assert.equal(adapter.status().open, false);
+    assert.equal(adapter.status().lastError, 'USB_UNPLUGGED', 'il close successivo non sovrascrive l\'errore');
+    assert.deepEqual(unhandled, []);
+
+    // Anche una scrittura fallita al momento del timer non lascia promise rifiutate.
+    const failing = new FakeLink();
+    failing.failWrites = true;
+    const other = new SerialAdapter(failing, { autoStart: true, readyTimeoutMs: 10 });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    assert.deepEqual(unhandled, []);
+    failing.failWrites = false;
+    await other.close();
+
+    // Una chiusura voluta non viene registrata come errore.
+    const clean = new FakeLink();
+    const closing = new SerialAdapter(clean);
+    await closing.close();
+    clean.disconnect('CLOSED');
+    assert.equal(closing.status().lastError, null);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
 test('ritrasmissioni ogni 3 s: le copie in coda si uniscono, #BACKPRESSURE viene contato', async () => {
   const link = new FakeLink();
   const adapter = new SerialAdapter(link);
