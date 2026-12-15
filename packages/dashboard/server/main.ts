@@ -20,7 +20,8 @@ async function main(): Promise<void> {
   const config = parseProxyConfig(input);
   const staticDir = fileURLToPath(new URL('../dist/', import.meta.url));
   const server = buildProxy({ config, staticDir });
-  const address = await server.listen({ host: config.listen.host, port: config.listen.port });
+  const bindHost = process.env['DASHBOARD_BIND_HOST'] === '0.0.0.0' ? '0.0.0.0' : config.listen.host;
+  const address = await server.listen({ host: bindHost, port: config.listen.port });
   console.log(`Dashboard e proxy di lettura su ${address} (nodi: ${[...config.nodes.keys()].join(', ')})`);
 
   const stop = (): void => {

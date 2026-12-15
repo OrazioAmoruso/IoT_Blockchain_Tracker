@@ -1,0 +1,144 @@
+x-validator-common: &validator-common
+  image: iotbt-demo:local
+  restart: unless-stopped
+  command: ["node", "packages/node/dist/index.js"]
+
+services:
+  node-v1:
+    <<: *validator-common
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iotbt-node-v1
+    environment:
+      NODE_CONFIG_PATH: /config/node-v1.json
+      DB_PATH: /data/v1.sqlite
+      HOST: 0.0.0.0
+      PORT: "4001"
+    ports:
+      - "127.0.0.1:4001:4001"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+      - v1_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/v1/node/status').then(r=>process.exit(r.status===401||r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  node-v2:
+    <<: *validator-common
+    pull_policy: never
+    container_name: iotbt-node-v2
+    environment:
+      NODE_CONFIG_PATH: /config/node-v2.json
+      DB_PATH: /data/v2.sqlite
+      HOST: 0.0.0.0
+      PORT: "4002"
+    ports:
+      - "127.0.0.1:4002:4002"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+      - v2_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4002/v1/node/status').then(r=>process.exit(r.status===401||r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  node-v3:
+    <<: *validator-common
+    pull_policy: never
+    container_name: iotbt-node-v3
+    environment:
+      NODE_CONFIG_PATH: /config/node-v3.json
+      DB_PATH: /data/v3.sqlite
+      HOST: 0.0.0.0
+      PORT: "4003"
+    ports:
+      - "127.0.0.1:4003:4003"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+      - v3_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4003/v1/node/status').then(r=>process.exit(r.status===401||r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  node-v4:
+    <<: *validator-common
+    pull_policy: never
+    container_name: iotbt-node-v4
+    environment:
+      NODE_CONFIG_PATH: /config/node-v4.json
+      DB_PATH: /data/v4.sqlite
+      HOST: 0.0.0.0
+      PORT: "4004"
+    ports:
+      - "127.0.0.1:4004:4004"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+      - v4_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4004/v1/node/status').then(r=>process.exit(r.status===401||r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  dashboard:
+    image: iotbt-demo:local
+    pull_policy: never
+    container_name: iotbt-dashboard
+    restart: unless-stopped
+    command: ["node", "--conditions=development", "packages/dashboard/server/main.ts"]
+    environment:
+      DASHBOARD_PROXY_CONFIG: /config/dashboard-proxy.json
+      DASHBOARD_BIND_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+    depends_on:
+      node-v1:
+        condition: service_healthy
+      node-v2:
+        condition: service_healthy
+      node-v3:
+        condition: service_healthy
+      node-v4:
+        condition: service_healthy
+
+  # Piano B senza ESP32: avvio con `docker compose --profile sim up -d`
+  gateway-sim:
+    image: iotbt-demo:local
+    pull_policy: never
+    container_name: iotbt-gateway-sim
+    profiles: ["sim"]
+    restart: unless-stopped
+    command: ["node", "packages/gateway/dist/main.js"]
+    environment:
+      GATEWAY_CONFIG_PATH: /config/gateway-sim.json
+    ports:
+      - "127.0.0.1:4100:4100"
+    volumes:
+      - ./.demo-runtime/config:/config:ro
+      - gateway_sim_data:/data
+    depends_on:
+      node-v1:
+        condition: service_healthy
+      node-v2:
+        condition: service_healthy
+      node-v3:
+        condition: service_healthy
+      node-v4:
+        condition: service_healthy
+
+volumes:
+  v1_data:
+  v2_data:
+  v3_data:
+  v4_data:
+  gateway_sim_data:
