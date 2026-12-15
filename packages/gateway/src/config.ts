@@ -10,6 +10,16 @@ export type GatewayConfig = {
   readonly readerToken: string;
   readonly nodes: readonly NodeEndpoint[];
   readonly simulator?: SimulatorSettings;
+  readonly serial?: SerialSettings;
+};
+
+/** ESP32 su USB seriale (firmware/esp32_tracker). */
+export type SerialSettings = {
+  /** Es. `COM3` su Windows, `/dev/ttyUSB0` su Linux. */
+  readonly path: string;
+  readonly baudRate: number;
+  /** Invia START all'avvio (#READY) per far partire il campionamento. */
+  readonly autoStart: boolean;
 };
 
 export type SimulatorSettings = {
@@ -60,7 +70,9 @@ function token(value: unknown): string {
 }
 
 export function parseGatewayConfig(input: unknown): GatewayConfig {
-  const root = object(input, ['db_path', 'status_server', 'reader_token', 'nodes'], ['simulator']);
+  const root = object(input, ['db_path', 'status_server', 'reader_token', 'nodes'], ['simulator', 'serial']);
+  // Una sola sorgente per processo gateway: simulatore oppure dispositivo seriale.
+  if (root['simulator'] !== undefined && root['serial'] !== undefined) throw new ConfigError('INVALID_GATEWAY_CONFIG_SOURCE');
   const server = object(root['status_server'], ['host', 'port']);
   const port = server['port'];
   if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535) {
@@ -93,6 +105,20 @@ export function parseGatewayConfig(input: unknown): GatewayConfig {
     readerToken: token(root['reader_token']),
     nodes,
   };
+  if (root['serial'] !== undefined) {
+    const serial = object(root['serial'], ['path'], ['baud_rate', 'auto_start']);
+    const portPath = serial['path'];
+    if (typeof portPath !== 'string' || !/^[A-Za-z0-9_.\/\\:-]{1,128}$/.test(portPath)) {
+      throw new ConfigError('INVALID_GATEWAY_CONFIG_SERIAL');
+    }
+    const baudRate = serial['baud_rate'] ?? 115_200;
+    const autoStart = serial['auto_start'] ?? true;
+    if (typeof baudRate !== 'number' || !Number.isInteger(baudRate) || baudRate < 1_200 || baudRate > 2_000_000
+        || typeof autoStart !== 'boolean') {
+      throw new ConfigError('INVALID_GATEWAY_CONFIG_SERIAL');
+    }
+    return { ...config, serial: { path: portPath, baudRate, autoStart } };
+  }
   if (root['simulator'] === undefined) return config;
 
   const simulator = object(root['simulator'], [

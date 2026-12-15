@@ -1,7 +1,11 @@
+export { SerialAdapter } from './acquisition/serial_adapter.ts';
+export type { SerialAdapterOptions, SerialAdapterStatus, SerialLink } from './acquisition/serial_adapter.ts';
+export { linkFromPort, openSerialLink } from './acquisition/serial_link.ts';
+export { ackCommand, classifyLine, serialDefaults } from './acquisition/serial_protocol.ts';
 export { GatewayBuffer } from './buffer/sqlite_buffer.ts';
 export type { Delivery, FinalizationReference, NodeRecord, StoredEvent } from './buffer/sqlite_buffer.ts';
 export { ConfigError, parseGatewayConfig } from './config.ts';
-export type { GatewayConfig, SimulatorSettings } from './config.ts';
+export type { GatewayConfig, SerialSettings, SimulatorSettings } from './config.ts';
 export { NodeClient, defaultTimeouts } from './delivery/node_client.ts';
 export type { FinalizationRef, NodeEndpoint, PostOutcome, StatusOutcome } from './delivery/node_client.ts';
 export { backoffDelay, parseRetryAfter, retryDefaults } from './delivery/retry_policy.ts';
