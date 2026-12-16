@@ -1,0 +1,12 @@
+{
+  "db_path": "C:\\percorso\\privato\\gateway.sqlite",
+  "status_server": { "host": "127.0.0.1", "port": 4100 },
+  "reader_token": "<token-reader-di-almeno-16-caratteri>",
+  "nodes": [
+    { "node_id": "V1", "base_url": "http://127.0.0.1:4001", "ingest_token": "<token-ingest-del-nodo-V1>" },
+    { "node_id": "V2", "base_url": "http://127.0.0.1:4002", "ingest_token": "<token-ingest-del-nodo-V2>" },
+    { "node_id": "V3", "base_url": "http://127.0.0.1:4003", "ingest_token": "<token-ingest-del-nodo-V3>" },
+    { "node_id": "V4", "base_url": "http://127.0.0.1:4004", "ingest_token": "<token-ingest-del-nodo-V4>" }
+  ],
+  "serial": { "path": "COM3", "baud_rate": 115200, "auto_start": true }
+}

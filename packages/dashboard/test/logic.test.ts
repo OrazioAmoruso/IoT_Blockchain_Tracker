@@ -23,6 +23,7 @@ test('attese: solo eventi non terminali, con motivo leggibile', () => {
 
 test('formattazione di età e identificativi', () => {
   assert.equal(formatAge(4_999), '4 s');
+  assert.equal(formatAge(-800), '0 s');
   assert.equal(formatAge(125_000), '2 min 5 s');
   assert.equal(formatAge(3_720_000), '1 h 2 min');
   assert.equal(shortId('ab'.repeat(32)), 'abababab…abab');

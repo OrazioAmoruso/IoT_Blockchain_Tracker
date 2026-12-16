@@ -62,7 +62,9 @@ export function pendingAge(status: string, receivedAt: string | null, now: numbe
 }
 
 export function formatAge(ms: number): string {
-  const seconds = Math.floor(ms / 1000);
+  // Un dato appena arrivato può risultare "nel futuro" rispetto all'orologio
+  // della pagina, che si aggiorna una volta al secondo: si mostra 0 s.
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
   if (seconds < 60) return `${seconds} s`;
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes} min ${seconds % 60} s`;

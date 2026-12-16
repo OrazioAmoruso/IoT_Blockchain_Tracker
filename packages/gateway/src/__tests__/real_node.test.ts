@@ -9,7 +9,13 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { MemoryJournal, SimulatorAdapter, createEd25519Signer, sha256Hex } from '@iotbt/simulator';
 import type { DeviceSource } from '@iotbt/shared/device_source';
+import { SerialAdapter } from '../acquisition/serial_adapter.ts';
+import type { SerialLink } from '../acquisition/serial_adapter.ts';
 import { device, harness, ingestToken, readerToken, testSeed } from './helpers.ts';
+
+// Evento reale emesso dall'ESP32 (firmware/esp32_tracker), seq 1, value 3713.
+const esp32PublicKey = '79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664';
+const esp32Line = '{"body":{"author_id":"DEV-ESP32","chain_id":"iotbt-demo","event_type":"SENSOR_READING","key_id":"DEV-ESP32-K1","payload":{"device_id":"DEV-ESP32","measurement_profile_id":"hc_echo_us","sequence_number":1,"session_id":"SESSION-001","value":3713},"schema_version":1,"shipment_id":"SPED-001","timestamp_ms":0},"event_id":"59eb0997371e26e28055e1b59f06c3186ad34f1c6950a9c8c77a1fdad728c786","signature":"4f88e1348741975304069776ef5744067df472d2e618407716f6b212efa112f7eb4d51ee222e2d99524185d62039e8733d3e5532c8bd5eeef41bb76fe646680e"}';
 
 /**
  * Prova d'integrazione con il validatore W02-A avviato come processo separato,
@@ -39,6 +45,7 @@ async function startNode(folder: string) {
       { author_id: 'CARR-001', role: 'CARRIER', key_id: 'CARR-001-K1', public_key: publicKey('CARR') },
       { author_id: 'WH-001', role: 'WAREHOUSE', key_id: 'WH-001-K1', public_key: publicKey('WH') },
       { author_id: 'DEV-001', role: 'DEVICE', key_id: 'DEV-001-K1', public_key: createEd25519Signer(testSeed).publicKeyHex },
+      { author_id: 'DEV-ESP32', role: 'DEVICE', key_id: 'DEV-ESP32-K1', public_key: esp32PublicKey },
     ],
     measurement_profiles: [{ measurement_profile_id: 'hc_echo_us', min_value: 0, max_value: 30000 }],
     tokens: [{ role: 'ingest', token: ingestToken }, { role: 'reader', token: readerToken }],
@@ -116,6 +123,40 @@ test('gateway e validatore W02-A reale: ricezione, attesa, duplicato e rifiuto p
     assert.equal(await gateway.deliverOnce('V1'), 'delivered');
     assert.equal(buffer.getDelivery(ids[0]!, 'V1')?.last_http_status, 200);
     buffer.close();
+  } finally {
+    await validator.stop();
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('evento reale ESP32 → SerialAdapter → gateway → validatore W02-A: accettato e confermato al dispositivo', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'iotbt-e2e-esp32-'));
+  const validator = await startNode(folder);
+  try {
+    const written: string[] = [];
+    let emit: (line: string) => void = () => {};
+    const link: SerialLink = {
+      onLine: (listener) => { emit = listener; },
+      onClose: () => {},
+      write: async (text) => { written.push(text); },
+      close: async () => {},
+    };
+    const adapter = new SerialAdapter(link, { sourceId: 'serial:COM3' });
+    const { gateway, buffer } = harness({ nodes: { V1: validator.url }, source: adapter });
+    for (const line of ['ets Jul 29 2019 12:21:46', 'rst:0x1 (POWERON_RESET)', '#READY', esp32Line]) emit(line);
+
+    const stored = await gateway.ingestOnce();
+    assert.equal(stored.kind, 'stored');
+    const eventId = (stored as { eventId: string }).eventId;
+    assert.deepEqual(written, [`ACK ${eventId}\n`]);
+    assert.equal(await gateway.deliverOnce('V1'), 'delivered');
+    const delivery = buffer.getDelivery(eventId, 'V1');
+    assert.equal(delivery?.last_http_status, 202, 'firma e chiave DEV-ESP32-K1 accettate dal nodo');
+    // Senza creazione e presa in carico di SPED-001 la lettura resta in attesa: non è un rifiuto.
+    assert.equal(delivery?.node_status, 'WAITING_DEPENDENCY');
+    assert.equal(buffer.getEvent(eventId)?.state, 'RETAINED');
+    buffer.close();
+    await adapter.close();
   } finally {
     await validator.stop();
     rmSync(folder, { recursive: true, force: true });
