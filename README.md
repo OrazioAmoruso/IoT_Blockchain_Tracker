@@ -1,115 +1,149 @@
 # IoT-Blockchain Tracker
 
-Progetto universitario SAPD — Gruppo 42.
+University project for **Software Architecture and Pattern Design (SAPD)** — Politecnico di Bari, **Group 42**.
 
-**Autori:** Orazio Amoruso e Giovanni Natilla.
+**Authors:** Orazio Amoruso (Spokesperson), Giovanni Natilla.
 
-Prototipo per la tracciabilità degli eventi di una spedizione, con acquisizione
-IoT e un registro permissioned condiviso da quattro organizzazioni.
+End-to-end prototype for tamper-evident supply-chain tracking combining an **ESP32 + HC-SR04** edge device, an **Ed25519**-authenticated canonical protocol (**P04 / W01-B / W02-C**), a store-and-forward **Gateway**, four containerized **Validator Nodes**, a **Lifecycle CLI** with a persistent outbox, a read-only **React/Vite Dashboard**, and an isolated cryptographic verification library (**W03-A**).
 
-## Stato del progetto
+---
 
-Il monorepo include lo scheletro W01-A e i moduli P04 per il parsing,
-la canonicalizzazione e le firme. I servizi applicativi sono ancora da sviluppare.
+## Architecture Overview
 
-Le specifiche P02–P06 sono integrate in `main` come riferimento documentale.
-La relazione architetturale per la scadenza del **22 novembre 2026, ore 23:59**
-è raccolta in [documentazione/consegna22](documentazione/consegna22/);
-la consegna effettiva non è verificata nel repository. La proposta tecnica è approvata dai
-tutor; le verifiche del software e della fattibilità hardware restano da eseguire.
+- **Edge Device (`firmware/esp32_tracker/`):** ESP32 microcontroller paired with an HC-SR04 ultrasonic sensor. Signs `SENSOR_READING` events on-device with **Ed25519** using P04 canonical JSON, maintains a monotonic sequence counter in NVS, and enforces at-least-once delivery over serial (`W02-C` protocol with 3 s retransmission until `ACK`).
+- **Gateway (`packages/gateway/`):** Edge store-and-forward service backed by **SQLite**. Uses the `DeviceSource` adapter interface (`SerialAdapter` for real ESP32 hardware, `SimulatorAdapter` for hardware-free runs), persists events before sending `ACK`, and manages independent delivery queues to all four validators with exponential backoff, jitter, and `422` quarantine.
+- **Validator Nodes (`packages/node/`):** Four independent nodes (`V1` Producer, `V2` Carrier, `V3` Warehouse, `V4` Inspector) built with Clean/Layered architecture (`domain`, `app`, `persistence`, `transport`, `crypto`), separate SQLite databases, strict P04 parsing, Ed25519 signature checks, and deterministic shipment state transitions.
+- **Lifecycle CLI & Simulator (`packages/simulator/`):** Command-line client driving the shipment workflow (`SHIPMENT_CREATED` → `SHIPMENT_COLLECTED` → `SHIPMENT_RECEIVED`) with a persistent **Transactional Outbox** (`.demo-runtime/outbox`) so retries resend identical signed bytes without conflicts, plus a deterministic software device simulator.
+- **Read-Only Dashboard (`packages/dashboard/`):** React + Vite frontend polling validator nodes and gateway diagnostics through a strict server-side reverse proxy (`buildProxy`) that whitelists `GET` routes and keeps bearer tokens out of the browser.
+- **Shared Contracts & W03-A Verifiers (`packages/shared/`):** Canonical serializer, strict JSON parser, P04 event validators, and **W03-A** block/certificate verification library (genesis hash, fixed `INSPECTOR` proposer authentication, key rotation taking effect at `H+1`, 3/4 finality certificates, full chain verification, and event inclusion proofs).
 
-## Architettura prevista
+### Scope & Transparency Note
+The running multi-node stack executes **independent local validation** across all four validators (`V1`–`V4`), while block, key-rotation, and 3/4 finality certificate verification is implemented and tested as an isolated library in `@iotbt/shared` (`W03-A`). Inter-node consensus networking (proposer block gossip and vote exchange) is documented as future work.
 
-- Quattro validatori: Produttore, Trasportatore, Magazzino ed Ente Ispettore.
-- Ente Ispettore come proponente fisso; finalizzazione con almeno tre firme
-  di identità distinte su quattro.
-- Validazione autonoma, voti persistenti e database SQLite separati.
-- Acquisizione da dispositivo e gateway con buffer persistente e invio HTTP
-  a tutti i nodi. La fattibilità della firma sul dispositivo è da verificare.
-- Progressivi contigui per dispositivo/sessione e rotazione delle chiavi dei
-  validatori efficace dall'altezza successiva alla sua finalizzazione.
-- Nodo, gateway e simulatore TypeScript su Node.js; SQLite locali.
-- Dashboard React/Vite/TypeScript in polling attraverso un proxy di sola lettura,
-  che conserva le credenziali lato server.
-- Kit ELEGOO UNO R3 con sensore HC-SR04; firma e persistenza sul dispositivo
-  soggette alla prova hardware pianificata.
-- Deployment dimostrativo con Docker Compose; diagnostica HTTP del gateway.
+---
 
-Il protocollo è didattico: il proponente può ritardare o escludere eventi e
-la sua indisponibilità impedisce nuove proposte. Le firme non dimostrano la
-verità delle misure fisiche. I container su un host comune non rappresentano
-organizzazioni amministrativamente indipendenti.
+## Prerequisites
 
-## Documentazione
+- **Node.js** `24.x` (see `.nvmrc`) and **npm**
+- **Docker** with Docker Compose v2 (for the 4 validator nodes, Dashboard, and optional simulated Gateway)
+- *(Optional, for hardware mode)* **ESP32** flashed with `firmware/esp32_tracker/` and connected over USB serial (e.g., `COM5` on Windows)
 
-- [Indice della documentazione](documentazione/README.md)
-- [Relazione architetturale inglese e italiana](documentazione/consegna22/)
-- [Stato dell'arte e proposta, sorgenti inglesi](documentazione/overleaf/)
-- [Versione italiana di supporto](documentazione/overleaf_ITA/)
-- [Modalità di collaborazione](CONTRIBUTING.md)
-- [Indice delle specifiche correnti e punti aperti](documentazione/specifiche/README.md)
-- [Organizzazione del lavoro](documentazione/PIANO_COLLABORAZIONE.md)
-- [Piano di sviluppo: obiettivo 20 dicembre](documentazione/PIANO_SVILUPPO.md)
+---
 
-Le specifiche definiscono caso d'uso, stack, messaggi firmati, API e piano hardware.
-La [proposta W01-B](documentazione/specifiche/blocchi_proposte.md) completa
-genesis, formato dei blocchi, hash e firma delle proposte e attende revisione.
+## Build, Typecheck, and Automated Tests
 
-
-## Avvio locale
-
-Usare Node.js 24.20.0 (indicato in `.nvmrc`) e npm 12.0.2.
-Se serve allineare la versione di npm, eseguire `npm.cmd install --global npm@12.0.2`
-e controllare con `npm.cmd --version`.
-
-Dalla radice del repository, in PowerShell:
+From the repository root:
 
 ```powershell
-npm.cmd ci
-npm.cmd run smoke
-npm.cmd run typecheck
-npm.cmd test
-npm.cmd run build
-npm.cmd run dev --workspace @iotbt/dashboard
+npm ci
+npm run build
+npm run typecheck --workspaces --if-present
+npm test
 ```
 
-`test` esegue i vettori P04 con il runner di Node. `smoke` controlla commit e
-rollback SQLite, una richiesta HTTP in-process con Fastify e firma e verifica
-Ed25519. La dashboard si apre su `http://127.0.0.1:3001` e la build statica
-finisce in `packages/dashboard/dist/`. Docker è facoltativo per questi controlli.
-Per la verifica sul secondo PC, Giovanni esegue lo smoke subito dopo
-`npm.cmd ci` e registra sistema operativo, architettura, esito ed eventuale
-compilazione di `better-sqlite3`. Se lo smoke passa con lo script di
-compilazione bloccato, il binario precompilato funziona anche su quella macchina.
-Le versioni installate e gli output dei controlli sono nel
-[resoconto della verifica W01-A](documentazione/specifiche/verifica_w01_a.txt).
+The automated test suite verifies **84 tests across 5 workspaces**:
+- `@iotbt/shared`: **17** tests (P04 canonicalization/vectors + W03-A 4-block chain, key rotation `V4-K1 → V4-K2`, inclusion proofs, negative cases `N01`–`N08`)
+- `@iotbt/node`: **15** tests (domain transitions, conflict retention, SQLite atomicity/rollback, HTTP integration)
+- `@iotbt/gateway`: **30** tests (store-and-forward, `ACK` semantics, backoff/jitter, quarantine, `SerialAdapter` + `MockBinding`, real node integration)
+- `@iotbt/simulator`: **13** tests (deterministic scenarios, journal recovery, lifecycle outbox, actor provisioning)
+- `@iotbt/dashboard`: **9** tests (strict read-only proxy whitelist, credential isolation, UI state logic)
 
-## Struttura per lo sviluppo
+---
+
+## Running the Demo
+
+### Option A — Containerized Demo with Simulated Device (No Hardware Required)
+
+1. Generate fresh runtime configs and credentials (gitignored in `.demo-runtime/`):
+   ```powershell
+   node scripts/init-demo.mjs --mode sim --force
+   ```
+2. Start the 4 validator nodes (`4001`–`4004`), Dashboard (`3000`), and simulated Gateway (`4100`):
+   ```powershell
+   docker compose --profile sim up -d --build
+   docker compose --profile sim ps
+   ```
+3. Open the Dashboard at **`http://127.0.0.1:3000`**.
+4. Drive the shipment lifecycle using the device/session IDs configured in `.demo-runtime/config/gateway-sim.json`:
+   ```powershell
+   npm.cmd run lifecycle -w @iotbt/simulator -- create --device <DEVICE_ID> --session <SESSION_ID>
+   npm.cmd run lifecycle -w @iotbt/simulator -- collect
+   # Wait for simulated readings to appear on V1–V4, then close the shipment:
+   npm.cmd run lifecycle -w @iotbt/simulator -- receive --final auto
+   npm.cmd run lifecycle -w @iotbt/simulator -- status
+   ```
+5. Tear down and wipe demo volumes when finished:
+   ```powershell
+   docker compose --profile sim down -v
+   ```
+
+### Option B — Full Hardware-in-the-Loop Demo (ESP32 on Windows Serial + Docker)
+
+To avoid USB serial passthrough issues on Docker Desktop / WSL2, the 4 validators and Dashboard run in Docker while the Gateway runs natively on the Windows host bound to the ESP32 COM port.
+
+1. Reset previous demo state and provision the ESP32 with a fresh CSPRNG keypair (`last_seq = 0`):
+   ```powershell
+   docker compose --profile sim down -v
+   Remove-Item -Recurse -Force .demo-runtime -ErrorAction SilentlyContinue
+
+   node firmware/esp32_tracker/tools/provision_esp32.mjs --port COM5 --wipe --chain iotbt-demo --shipment SPED-001 --device DEV-ESP32 --key-id DEV-ESP32-K1 --session SESSION-001
+   ```
+   Copy the `public_key_hex` printed at the end of provisioning.
+2. Generate runtime configs referencing the provisioned ESP32 public key and start the 4 validators + Dashboard:
+   ```powershell
+   node scripts/init-demo.mjs --mode esp32 --port COM5 --esp32-pubkey <PUBKEY_HEX>
+   docker compose up -d --build
+   docker compose ps
+   ```
+3. Open **`http://127.0.0.1:3000`** and verify that `V1`–`V4` are online.
+4. Create and collect the shipment (Terminal 1):
+   ```powershell
+   npm.cmd run lifecycle -w @iotbt/simulator -- create --device DEV-ESP32 --session SESSION-001
+   npm.cmd run lifecycle -w @iotbt/simulator -- collect
+   ```
+5. Start the host Gateway connected to `COM5` (Terminal 2):
+   ```powershell
+   $env:GATEWAY_CONFIG_PATH = (Resolve-Path .demo-runtime\config\gateway-host.json).Path
+   npm --workspace @iotbt/gateway run dev
+   ```
+   Live HC-SR04 readings signed by the ESP32 stream through the Gateway to `V1`–`V4` and appear on the Dashboard.
+6. Stop the Gateway with **`Ctrl + C`** (sends `STOP` to the ESP32), then close the shipment (Terminal 1):
+   ```powershell
+   npm.cmd run lifecycle -w @iotbt/simulator -- receive --final auto
+   npm.cmd run lifecycle -w @iotbt/simulator -- status
+   ```
+   All four validators converge to **`RICEVUTA`**.
+
+---
+
+## Repository Structure
 
 ```text
 packages/
-  shared/src/                  Contratti pubblici condivisi P04/P05
-  node/src/
-    domain/                    Regole deterministiche e porte
-    app/                       Casi d'uso, orchestrazione e bootstrap
-    transport/                 Endpoint e client HTTP
-    persistence/               Adattatori SQLite
-    crypto/                    Adattatori crittografici
-  gateway/src/                 Acquisizione, buffer e reinvii
-  simulator/src/               Sorgente simulata
-  dashboard/src/               Interfaccia React/Vite
-firmware/                      Firmware Arduino
-deploy/                        Configurazioni di deployment e proxy
-test/e2e/                      Scenari integrati multi-nodo
-documentazione/                Specifiche, relazioni e materiali
+  shared/                      Canonical JSON (P04), event/block schemas, W03-A verifiers
+  node/                        Validator node (Clean Architecture, SQLite, Fastify HTTP)
+  gateway/                     Store-and-forward Gateway, SerialAdapter, SQLite buffer, retry/backoff
+  simulator/                   Deterministic device simulator + shipment lifecycle CLI & outbox
+  dashboard/                   React/Vite UI + strict read-only reverse proxy
+firmware/
+  esp32_tracker/               ESP32 firmware (Ed25519 + HC-SR04 + W02-C serial) & provisioning tools
+  prove_p06/                   Hardware feasibility decision record (P06)
+scripts/
+  init-demo.mjs                Generates local demo configs, tokens, and actor keypairs (.demo-runtime/)
+documentazione/                Specifications (P02–P06, W01-B), test vectors, and architectural reports
+Dockerfile                     Multi-workspace Node 24 image for validators, Dashboard, and sim Gateway
+docker-compose.yml             4-validator stack, Dashboard, and optional --profile sim Gateway
 ```
 
+---
 
-Le cartelle contengono soltanto file `.gitkeep` per conservarle in Git.
-Manifest npm, configurazioni TypeScript, dipendenze e comandi di avvio saranno
-introdotti nel prossimo incremento. In PowerShell usare `npm.cmd` se `npm`
-è bloccato dalla policy degli script, senza modificare la policy di sistema.
+## Documentation & Specifications
 
-I documenti Overleaf dello stato dell'arte conservano la proposta della prima
-consegna: gli eventuali riferimenti a Next.js sono storici. Per le scelte correnti
-fanno riferimento le specifiche e la relazione architetturale in `consegna22`.
+- [Documentation Index](documentazione/README.md)
+- [Specifications Index (P02–P06, W01-B)](documentazione/specifiche/README.md)
+- [Events & Signatures (P04)](documentazione/specifiche/eventi_firme.md)
+- [Blocks, Proposals & Certificates (W01-B)](documentazione/specifiche/blocchi_proposte.md)
+- [HTTP API Contracts (P05)](documentazione/specifiche/api.md)
+- [ESP32 Firmware & Serial Tools](firmware/esp32_tracker/README.md)
+- [Hardware Decision Record (P06)](firmware/prove_p06/decisione_hardware_p06.md)
+- [Collaboration & Contribution Guide](CONTRIBUTING.md)
