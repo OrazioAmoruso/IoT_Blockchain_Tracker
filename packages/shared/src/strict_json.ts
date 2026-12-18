@@ -2,9 +2,13 @@ import { canonicalize, isProfileString } from './canonical.ts';
 import type { JsonValue } from './canonical.ts';
 
 export const messageLimits = {
-  event: { received: 4096, canonical: 2048 },
-  vote: { received: 2048, canonical: 1024 },
-  rotation: { received: 8192, canonical: 4096 },
+  event: { received: 4096, canonical: 2048, maxDepth: 6 },
+  vote: { received: 2048, canonical: 1024, maxDepth: 6 },
+  rotation: { received: 8192, canonical: 4096, maxDepth: 6 },
+  genesis: { received: 131072, canonical: 65536, maxDepth: 10 },
+  block: { received: 524288, canonical: 262144, maxDepth: 10 },
+  certificate: { received: 524288, canonical: 262144, maxDepth: 10 },
+  finalizedBlock: { received: 524288, canonical: 524288, maxDepth: 10 },
 } as const;
 
 type JsonErrorCode =
@@ -114,7 +118,7 @@ export function parseStrictJson(
     skipWhitespace();
     const character = source[offset];
     if (character === '{' || character === '[') {
-      if (depth > 6) fail('DEPTH_LIMIT');
+      if (depth > limits.maxDepth) fail('DEPTH_LIMIT');
       offset++;
       return character === '{' ? readObject(depth) : readArray(depth);
     }

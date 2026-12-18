@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "test": "node --conditions=development --test src/__tests__/p04.test.ts"
+    "test": "node --conditions=development --test src/__tests__/p04.test.ts src/__tests__/w03a.test.ts"
   },
   "exports": {
     "./canonical": {
@@ -28,6 +28,16 @@
       "development": "./src/device_source.ts",
       "types": "./dist/device_source.d.ts",
       "default": "./dist/device_source.js"
+    },
+    "./blocks": {
+      "development": "./src/blocks.ts",
+      "types": "./dist/blocks.d.ts",
+      "default": "./dist/blocks.js"
+    },
+    "./verifier": {
+      "development": "./src/verifier.ts",
+      "types": "./dist/verifier.d.ts",
+      "default": "./dist/verifier.js"
     }
   }
 }
